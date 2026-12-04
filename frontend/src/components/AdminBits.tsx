@@ -1,0 +1,91 @@
+import { ReactNode } from "react";
+import { Search } from "lucide-react";
+import { CardSkeletons } from "@/components/JobCard";
+import { EmptyState, ErrorState } from "@/components/StateMessage";
+import type { Pagination as P } from "@/types";
+import Pagination from "@/components/Pagination";
+
+/** Title row + filter row shared by the admin list pages. */
+export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
+  return (
+    <div className="mb-5 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-end">
+      <div>
+        <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl text-ink dark:text-slate-100">{title}</h1>
+        {subtitle && <p className="mt-1 max-w-3xl text-sm leading-6 text-ink-soft dark:text-slate-400">{subtitle}</p>}
+      </div>
+      {children && <div className="flex flex-wrap items-center gap-2 sm:justify-end">{children}</div>}
+    </div>
+  );
+}
+
+/** Soft, image-free auth-page backdrop and glass card for admin content pages. */
+export function AdminPageFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="admin-page">
+      <div className="admin-page__content">{children}</div>
+    </div>
+  );
+}
+
+export function SearchBox({ value, onChange, label, placeholder }: { value: string; onChange: (v: string) => void; label: string; placeholder?: string }) {
+  return (
+    <label className="relative block min-w-0 flex-1 sm:min-w-[12rem]">
+      <span className="sr-only">{label}</span>
+      <Search className="absolute left-3 top-3 h-4 w-4 text-ink-soft dark:text-slate-400" aria-hidden />
+      <input type="search" className="input pl-9" placeholder={placeholder ?? label} value={value} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  );
+}
+
+export function SelectFilter<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: { value: T; label: string }[] }) {
+  return (
+    <label className="block min-w-0 flex-1 sm:flex-none">
+      <span className="sr-only">{label}</span>
+      <select className="input" value={value} onChange={(e) => onChange(e.target.value as T)} aria-label={label}>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+    </label>
+  );
+}
+
+export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "good" | "bad" | "warn" | "info" }) {
+  const cls = {
+    neutral: "bg-paper text-ink-soft dark:bg-slate-800 dark:text-slate-300",
+    good: "bg-bridge-tint text-bridge-dark dark:bg-teal-950/60 dark:text-teal-300",
+    bad: "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-red-300",
+    warn: "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+    info: "bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300",
+  }[tone];
+  return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>{children}</span>;
+}
+
+/** Table with a horizontal scroll container (wide data never breaks the page on phones). */
+export function DataTable({ head, children, caption }: { head: string[]; children: ReactNode; caption: string }) {
+  return (
+    <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bridge" tabIndex={0} role="region" aria-label={`${caption} table, scrollable`}>
+      <table className="data-table w-full min-w-[40rem] text-left text-sm">
+        <caption className="sr-only">{caption}</caption>
+        <thead className="sticky top-0 border-b border-line dark:border-slate-800 bg-paper dark:bg-slate-800/90 text-xs uppercase tracking-wide text-ink-soft dark:text-slate-400">
+          <tr>{head.map((h) => <th key={h} scope="col" className="px-4 py-2.5 font-semibold">{h}</th>)}</tr>
+        </thead>
+        <tbody className="divide-y divide-line dark:divide-slate-800">{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+interface ListProps { state: "loading" | "ready" | "error"; error: string; count: number; onRetry: () => void; empty: string; pagination?: P; onPage: (n: number) => void; children: ReactNode }
+/** Skeleton while the first page loads, error with retry, empty state, then the table and pager. */
+export function ListShell({ state, error, count, onRetry, empty, pagination, onPage, children }: ListProps) {
+  if (state === "error") return <ErrorState message={error} onRetry={onRetry} />;
+  if (state === "loading" && count === 0) return <CardSkeletons count={4} />;
+  if (state === "ready" && count === 0) return <EmptyState title={empty} />;
+  return (
+    <div className={state === "loading" ? "opacity-60 transition-opacity duration-200" : "animate-admin-in"} aria-busy={state === "loading"}>
+      {children}
+      {pagination && <Pagination p={pagination} onPage={onPage} />}
+    </div>
+  );
+}
+
+export const shortDateTime = (iso?: string) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");

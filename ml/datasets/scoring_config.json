@@ -1,0 +1,4 @@
+{
+  "_comment": "Weights for the overall resume score. They are normalised to sum to 1, so only their ratios matter. Edit freely.",
+  "weights": { "skills": 0.25, "experience": 0.20, "education": 0.15, "projects": 0.20, "keywords": 0.10, "formatting": 0.10 }
+}

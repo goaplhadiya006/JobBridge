@@ -1,0 +1,13 @@
+{
+  "_comment": "Settings for the skill gap analysis (services/skill_gap.py). Skills a recruiter listed count fully, skills only mentioned in a job's text count `inferred_skill_weight` (read from match_config.json so the gap and the match score agree). `demand` of a skill = share of the target jobs that want it (weighted). Priority with one target job: high = listed by the recruiter, medium = only mentioned. With several target jobs: high = listed in at least `high_min_required_share` of them, medium = demand of at least `medium_min_demand`, otherwise low.",
+  "priority": {
+    "high_min_required_share": 0.5,
+    "medium_min_demand": 0.2
+  },
+  "max_recommendations": 8,
+  "max_prerequisite_depth": 2,
+  "max_builds_on": 3,
+  "max_have": 40,
+  "max_missing": 60,
+  "per_job_limit": 20
+}

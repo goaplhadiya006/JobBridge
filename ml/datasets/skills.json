@@ -1,0 +1,1214 @@
+{
+ "version": 1,
+ "_comment": "Skill database. Each skill: name, category, aliases (case-insensitive, always match), weak_aliases (case-insensitive, match only when a word from `context` is in the text), exact_aliases (case-sensitive, also need `context`). Add your own in skills.custom.json.",
+ "skills": [
+  {
+   "name": "Python",
+   "category": "Programming",
+   "aliases": [
+    "python3"
+   ]
+  },
+  {
+   "name": "Java",
+   "category": "Programming"
+  },
+  {
+   "name": "JavaScript",
+   "category": "Programming",
+   "aliases": [
+    "ecmascript",
+    "es6",
+    "java script"
+   ],
+   "exact_aliases": [
+    "JS"
+   ],
+   "context": [
+    "html",
+    "css",
+    "react",
+    "node",
+    "frontend",
+    "front-end",
+    "web"
+   ]
+  },
+  {
+   "name": "TypeScript",
+   "category": "Programming"
+  },
+  {
+   "name": "C",
+   "category": "Programming",
+   "match_name": false,
+   "exact_aliases": [
+    "C"
+   ],
+   "context": [
+    "c++",
+    "java",
+    "python",
+    "embedded",
+    "dsa",
+    "data structures",
+    "algorithms",
+    "programming languages"
+   ]
+  },
+  {
+   "name": "C++",
+   "category": "Programming",
+   "aliases": [
+    "cpp"
+   ]
+  },
+  {
+   "name": "C#",
+   "category": "Programming",
+   "aliases": [
+    "csharp",
+    "c sharp"
+   ]
+  },
+  {
+   "name": "PHP",
+   "category": "Programming"
+  },
+  {
+   "name": "Go",
+   "category": "Programming",
+   "match_name": false,
+   "aliases": [
+    "golang",
+    "go lang"
+   ]
+  },
+  {
+   "name": "Rust",
+   "category": "Programming"
+  },
+  {
+   "name": "Kotlin",
+   "category": "Programming"
+  },
+  {
+   "name": "Swift",
+   "category": "Programming",
+   "match_name": false,
+   "weak_aliases": [
+    "swift"
+   ],
+   "aliases": [
+    "swiftui"
+   ],
+   "context": [
+    "ios",
+    "xcode",
+    "apple",
+    "objective-c",
+    "iphone"
+   ]
+  },
+  {
+   "name": "Ruby",
+   "category": "Programming"
+  },
+  {
+   "name": "R",
+   "category": "Programming",
+   "match_name": false,
+   "aliases": [
+    "r programming",
+    "r language",
+    "rstudio"
+   ]
+  },
+  {
+   "name": "Scala",
+   "category": "Programming"
+  },
+  {
+   "name": "Dart",
+   "category": "Programming"
+  },
+  {
+   "name": "MATLAB",
+   "category": "Programming"
+  },
+  {
+   "name": "Bash",
+   "category": "Programming"
+  },
+  {
+   "name": "Shell Scripting",
+   "category": "Programming",
+   "aliases": [
+    "shell script",
+    "shell scripting"
+   ]
+  },
+  {
+   "name": "PowerShell",
+   "category": "Programming"
+  },
+  {
+   "name": "HTML",
+   "category": "Web",
+   "aliases": [
+    "html5"
+   ]
+  },
+  {
+   "name": "CSS",
+   "category": "Web",
+   "aliases": [
+    "css3"
+   ]
+  },
+  {
+   "name": "SASS",
+   "category": "Web"
+  },
+  {
+   "name": "React",
+   "category": "Web",
+   "match_name": false,
+   "aliases": [
+    "react.js",
+    "reactjs",
+    "react js"
+   ],
+   "exact_aliases": [
+    "React"
+   ],
+   "context": [
+    "javascript",
+    "jsx",
+    "redux",
+    "frontend",
+    "front-end",
+    "hooks",
+    "html",
+    "css",
+    "next.js",
+    "typescript"
+   ]
+  },
+  {
+   "name": "Next.js",
+   "category": "Web",
+   "aliases": [
+    "nextjs",
+    "next js"
+   ]
+  },
+  {
+   "name": "Angular",
+   "category": "Web",
+   "aliases": [
+    "angularjs",
+    "angular.js"
+   ]
+  },
+  {
+   "name": "Vue.js",
+   "category": "Web",
+   "aliases": [
+    "vue",
+    "vuejs",
+    "vue js"
+   ]
+  },
+  {
+   "name": "Redux",
+   "category": "Web",
+   "aliases": [
+    "redux toolkit"
+   ]
+  },
+  {
+   "name": "Tailwind CSS",
+   "category": "Web",
+   "aliases": [
+    "tailwind",
+    "tailwindcss"
+   ]
+  },
+  {
+   "name": "Bootstrap",
+   "category": "Web"
+  },
+  {
+   "name": "jQuery",
+   "category": "Web",
+   "aliases": [
+    "jquery"
+   ]
+  },
+  {
+   "name": "Vite",
+   "category": "Web",
+   "aliases": [
+    "vitejs"
+   ]
+  },
+  {
+   "name": "Webpack",
+   "category": "Web"
+  },
+  {
+   "name": "Responsive Design",
+   "category": "Web",
+   "aliases": [
+    "responsive web design",
+    "responsive layout",
+    "mobile-first"
+   ]
+  },
+  {
+   "name": "Node.js",
+   "category": "Backend",
+   "aliases": [
+    "nodejs",
+    "node js",
+    "node.js"
+   ],
+   "weak_aliases": [
+    "node"
+   ],
+   "context": [
+    "javascript",
+    "express",
+    "npm",
+    "mern",
+    "backend",
+    "typescript"
+   ]
+  },
+  {
+   "name": "Express",
+   "category": "Backend",
+   "match_name": false,
+   "aliases": [
+    "express.js",
+    "expressjs",
+    "express js"
+   ],
+   "weak_aliases": [
+    "express"
+   ],
+   "context": [
+    "node",
+    "mongodb",
+    "mern",
+    "javascript",
+    "nodejs"
+   ]
+  },
+  {
+   "name": "Django",
+   "category": "Backend"
+  },
+  {
+   "name": "Flask",
+   "category": "Backend"
+  },
+  {
+   "name": "FastAPI",
+   "category": "Backend",
+   "aliases": [
+    "fast api"
+   ]
+  },
+  {
+   "name": "Spring Boot",
+   "category": "Backend",
+   "aliases": [
+    "springboot",
+    "spring framework"
+   ],
+   "weak_aliases": [
+    "spring"
+   ],
+   "context": [
+    "java",
+    "boot",
+    "hibernate",
+    "backend",
+    "microservices"
+   ]
+  },
+  {
+   "name": "Laravel",
+   "category": "Backend"
+  },
+  {
+   "name": "ASP.NET",
+   "category": "Backend",
+   "aliases": [
+    "asp.net core",
+    "aspnet"
+   ]
+  },
+  {
+   "name": ".NET",
+   "category": "Backend",
+   "aliases": [
+    "dotnet",
+    ".net core"
+   ]
+  },
+  {
+   "name": "REST API",
+   "category": "Backend",
+   "aliases": [
+    "rest apis",
+    "restful api",
+    "restful apis",
+    "restful services",
+    "restful web services"
+   ],
+   "exact_aliases": [
+    "REST"
+   ],
+   "context": [
+    "api",
+    "http",
+    "json",
+    "backend",
+    "endpoints"
+   ]
+  },
+  {
+   "name": "GraphQL",
+   "category": "Backend"
+  },
+  {
+   "name": "Microservices",
+   "category": "Backend"
+  },
+  {
+   "name": "JWT",
+   "category": "Backend",
+   "aliases": [
+    "json web token",
+    "json web tokens"
+   ]
+  },
+  {
+   "name": "Authentication",
+   "category": "Backend",
+   "aliases": [
+    "authorization",
+    "oauth",
+    "oauth2",
+    "oauth 2.0"
+   ]
+  },
+  {
+   "name": "WebSockets",
+   "category": "Backend",
+   "aliases": [
+    "websocket",
+    "socket.io"
+   ]
+  },
+  {
+   "name": "MongoDB",
+   "category": "Database"
+  },
+  {
+   "name": "MySQL",
+   "category": "Database"
+  },
+  {
+   "name": "PostgreSQL",
+   "category": "Database",
+   "aliases": [
+    "postgres",
+    "postgre sql"
+   ]
+  },
+  {
+   "name": "SQLite",
+   "category": "Database"
+  },
+  {
+   "name": "SQL",
+   "category": "Database",
+   "aliases": [
+    "t-sql",
+    "pl/sql",
+    "plsql"
+   ]
+  },
+  {
+   "name": "NoSQL",
+   "category": "Database"
+  },
+  {
+   "name": "Redis",
+   "category": "Database"
+  },
+  {
+   "name": "Firebase",
+   "category": "Database"
+  },
+  {
+   "name": "Elasticsearch",
+   "category": "Database"
+  },
+  {
+   "name": "Oracle Database",
+   "category": "Database",
+   "aliases": [
+    "oracle db",
+    "oracle sql"
+   ]
+  },
+  {
+   "name": "Mongoose",
+   "category": "Database",
+   "aliases": [
+    "mongoose.js"
+   ]
+  },
+  {
+   "name": "SQL Server",
+   "category": "Database",
+   "aliases": [
+    "mssql",
+    "ms sql",
+    "microsoft sql server"
+   ]
+  },
+  {
+   "name": "Database Design",
+   "category": "Database"
+  },
+  {
+   "name": "Pandas",
+   "category": "Data & AI",
+   "aliases": [
+    "pandas"
+   ]
+  },
+  {
+   "name": "NumPy",
+   "category": "Data & AI"
+  },
+  {
+   "name": "Scikit-learn",
+   "category": "Data & AI",
+   "aliases": [
+    "sklearn",
+    "scikit learn"
+   ]
+  },
+  {
+   "name": "TensorFlow",
+   "category": "Data & AI"
+  },
+  {
+   "name": "Keras",
+   "category": "Data & AI"
+  },
+  {
+   "name": "PyTorch",
+   "category": "Data & AI"
+  },
+  {
+   "name": "NLP",
+   "category": "Data & AI",
+   "aliases": [
+    "natural language processing"
+   ]
+  },
+  {
+   "name": "Machine Learning",
+   "category": "Data & AI",
+   "aliases": [
+    "machine-learning"
+   ],
+   "exact_aliases": [
+    "ML"
+   ],
+   "context": [
+    "model",
+    "models",
+    "ai",
+    "data",
+    "learning",
+    "python"
+   ]
+  },
+  {
+   "name": "Deep Learning",
+   "category": "Data & AI",
+   "aliases": [
+    "deep-learning",
+    "neural networks",
+    "neural network"
+   ]
+  },
+  {
+   "name": "Computer Vision",
+   "category": "Data & AI",
+   "aliases": [
+    "opencv",
+    "image processing"
+   ]
+  },
+  {
+   "name": "Data Analysis",
+   "category": "Data & AI",
+   "aliases": [
+    "data analytics",
+    "data analysis",
+    "exploratory data analysis"
+   ],
+   "exact_aliases": [
+    "EDA"
+   ],
+   "context": [
+    "data",
+    "pandas",
+    "analysis"
+   ]
+  },
+  {
+   "name": "Data Visualization",
+   "category": "Data & AI",
+   "aliases": [
+    "data visualisation",
+    "data viz"
+   ]
+  },
+  {
+   "name": "Matplotlib",
+   "category": "Data & AI"
+  },
+  {
+   "name": "Seaborn",
+   "category": "Data & AI"
+  },
+  {
+   "name": "Power BI",
+   "category": "Data & AI",
+   "aliases": [
+    "powerbi"
+   ]
+  },
+  {
+   "name": "Tableau",
+   "category": "Data & AI"
+  },
+  {
+   "name": "Excel",
+   "category": "Data & AI",
+   "match_name": false,
+   "aliases": [
+    "ms excel",
+    "microsoft excel",
+    "advanced excel",
+    "excel spreadsheets",
+    "vlookup",
+    "pivot tables"
+   ],
+   "weak_aliases": [
+    "excel"
+   ],
+   "context": [
+    "spreadsheet",
+    "pivot",
+    "vlookup",
+    "ms office",
+    "power bi",
+    "formulas",
+    "vba",
+    "microsoft office"
+   ]
+  },
+  {
+   "name": "Statistics",
+   "category": "Data & AI",
+   "aliases": [
+    "statistical analysis",
+    "statistical modelling",
+    "statistical modeling"
+   ]
+  },
+  {
+   "name": "Hugging Face",
+   "category": "Data & AI",
+   "aliases": [
+    "huggingface"
+   ]
+  },
+  {
+   "name": "Apache Spark",
+   "category": "Data & AI",
+   "aliases": [
+    "pyspark"
+   ],
+   "weak_aliases": [
+    "spark"
+   ],
+   "context": [
+    "hadoop",
+    "big data",
+    "scala",
+    "databricks",
+    "etl",
+    "pyspark"
+   ]
+  },
+  {
+   "name": "Hadoop",
+   "category": "Data & AI"
+  },
+  {
+   "name": "ETL",
+   "category": "Data & AI",
+   "aliases": [
+    "data pipelines",
+    "data pipeline"
+   ]
+  },
+  {
+   "name": "Large Language Models",
+   "category": "Data & AI",
+   "aliases": [
+    "llm",
+    "llms",
+    "generative ai",
+    "langchain"
+   ]
+  },
+  {
+   "name": "AWS",
+   "category": "Cloud & DevOps",
+   "aliases": [
+    "amazon web services",
+    "ec2",
+    "s3",
+    "aws lambda"
+   ]
+  },
+  {
+   "name": "Azure",
+   "category": "Cloud & DevOps",
+   "aliases": [
+    "microsoft azure"
+   ]
+  },
+  {
+   "name": "Google Cloud",
+   "category": "Cloud & DevOps",
+   "aliases": [
+    "gcp",
+    "google cloud platform"
+   ]
+  },
+  {
+   "name": "Docker",
+   "category": "Cloud & DevOps"
+  },
+  {
+   "name": "Kubernetes",
+   "category": "Cloud & DevOps",
+   "aliases": [
+    "k8s"
+   ]
+  },
+  {
+   "name": "CI/CD",
+   "category": "Cloud & DevOps",
+   "aliases": [
+    "cicd",
+    "ci cd",
+    "continuous integration",
+    "continuous deployment",
+    "continuous delivery"
+   ]
+  },
+  {
+   "name": "GitHub Actions",
+   "category": "Cloud & DevOps",
+   "aliases": [
+    "github action"
+   ]
+  },
+  {
+   "name": "Jenkins",
+   "category": "Cloud & DevOps"
+  },
+  {
+   "name": "Terraform",
+   "category": "Cloud & DevOps"
+  },
+  {
+   "name": "Linux",
+   "category": "Cloud & DevOps"
+  },
+  {
+   "name": "Nginx",
+   "category": "Cloud & DevOps"
+  },
+  {
+   "name": "Heroku",
+   "category": "Cloud & DevOps"
+  },
+  {
+   "name": "Vercel",
+   "category": "Cloud & DevOps"
+  },
+  {
+   "name": "Netlify",
+   "category": "Cloud & DevOps"
+  },
+  {
+   "name": "Git",
+   "category": "Tools",
+   "aliases": [
+    "version control"
+   ]
+  },
+  {
+   "name": "GitHub",
+   "category": "Tools",
+   "aliases": [
+    "github.com"
+   ]
+  },
+  {
+   "name": "GitLab",
+   "category": "Tools"
+  },
+  {
+   "name": "Bitbucket",
+   "category": "Tools"
+  },
+  {
+   "name": "Postman",
+   "category": "Tools"
+  },
+  {
+   "name": "Jira",
+   "category": "Tools"
+  },
+  {
+   "name": "VS Code",
+   "category": "Tools"
+  },
+  {
+   "name": "Jupyter",
+   "category": "Tools"
+  },
+  {
+   "name": "Swagger",
+   "category": "Tools",
+   "aliases": [
+    "openapi"
+   ]
+  },
+  {
+   "name": "Testing",
+   "category": "Tools",
+   "match_name": false,
+   "aliases": [
+    "unit testing",
+    "unit tests",
+    "test automation",
+    "integration testing",
+    "tdd"
+   ]
+  },
+  {
+   "name": "Jest",
+   "category": "Tools"
+  },
+  {
+   "name": "Vitest",
+   "category": "Tools"
+  },
+  {
+   "name": "Pytest",
+   "category": "Tools"
+  },
+  {
+   "name": "Selenium",
+   "category": "Tools"
+  },
+  {
+   "name": "Cypress",
+   "category": "Tools"
+  },
+  {
+   "name": "Agile",
+   "category": "Tools",
+   "aliases": [
+    "scrum",
+    "kanban"
+   ]
+  },
+  {
+   "name": "Android",
+   "category": "Mobile",
+   "aliases": [
+    "android development",
+    "android studio"
+   ]
+  },
+  {
+   "name": "iOS",
+   "category": "Mobile",
+   "aliases": [
+    "ios development"
+   ]
+  },
+  {
+   "name": "Flutter",
+   "category": "Mobile"
+  },
+  {
+   "name": "React Native",
+   "category": "Mobile",
+   "aliases": [
+    "react-native"
+   ]
+  },
+  {
+   "name": "Figma",
+   "category": "Design"
+  },
+  {
+   "name": "UI/UX",
+   "category": "Design",
+   "aliases": [
+    "ui ux",
+    "ui/ux design",
+    "ux design",
+    "ui design",
+    "user experience",
+    "user interface design"
+   ]
+  },
+  {
+   "name": "Adobe XD",
+   "category": "Design",
+   "aliases": [
+    "adobexd"
+   ]
+  },
+  {
+   "name": "Photoshop",
+   "category": "Design",
+   "aliases": [
+    "adobe photoshop"
+   ]
+  },
+  {
+   "name": "Illustrator",
+   "category": "Design",
+   "aliases": [
+    "adobe illustrator"
+   ]
+  },
+  {
+   "name": "Wireframing",
+   "category": "Design",
+   "aliases": [
+    "wireframes"
+   ]
+  },
+  {
+   "name": "User Research",
+   "category": "Design",
+   "aliases": [
+    "usability testing"
+   ]
+  },
+  {
+   "name": "Canva",
+   "category": "Design"
+  },
+  {
+   "name": "Graphic Design",
+   "category": "Design"
+  },
+  {
+   "name": "SEO",
+   "category": "Marketing",
+   "aliases": [
+    "search engine optimization",
+    "search engine optimisation"
+   ]
+  },
+  {
+   "name": "SEM",
+   "category": "Marketing",
+   "match_name": false,
+   "aliases": [
+    "search engine marketing"
+   ],
+   "exact_aliases": [
+    "SEM"
+   ],
+   "context": [
+    "seo",
+    "google ads",
+    "ppc",
+    "marketing",
+    "adwords"
+   ]
+  },
+  {
+   "name": "Google Analytics",
+   "category": "Marketing",
+   "aliases": [
+    "ga4"
+   ]
+  },
+  {
+   "name": "Google Ads",
+   "category": "Marketing",
+   "aliases": [
+    "adwords",
+    "ppc"
+   ]
+  },
+  {
+   "name": "Social Media Marketing",
+   "category": "Marketing",
+   "aliases": [
+    "smm",
+    "social media management"
+   ]
+  },
+  {
+   "name": "Content Marketing",
+   "category": "Marketing",
+   "aliases": [
+    "content writing",
+    "copywriting",
+    "content strategy"
+   ]
+  },
+  {
+   "name": "Email Marketing",
+   "category": "Marketing",
+   "aliases": [
+    "mailchimp"
+   ]
+  },
+  {
+   "name": "Facebook Ads",
+   "category": "Marketing",
+   "aliases": [
+    "meta ads",
+    "facebook advertising"
+   ]
+  },
+  {
+   "name": "Digital Marketing",
+   "category": "Marketing"
+  },
+  {
+   "name": "Market Research",
+   "category": "Marketing"
+  },
+  {
+   "name": "Tally",
+   "category": "Finance & Accounting",
+   "aliases": [
+    "tally erp",
+    "tally prime"
+   ]
+  },
+  {
+   "name": "GST",
+   "category": "Finance & Accounting",
+   "aliases": [
+    "goods and services tax"
+   ]
+  },
+  {
+   "name": "Accounting",
+   "category": "Finance & Accounting",
+   "aliases": [
+    "bookkeeping",
+    "financial accounting"
+   ]
+  },
+  {
+   "name": "Financial Reporting",
+   "category": "Finance & Accounting",
+   "aliases": [
+    "financial statements",
+    "financial analysis"
+   ]
+  },
+  {
+   "name": "Taxation",
+   "category": "Finance & Accounting",
+   "aliases": [
+    "income tax",
+    "tds"
+   ]
+  },
+  {
+   "name": "Auditing",
+   "category": "Finance & Accounting",
+   "aliases": [
+    "audit",
+    "internal audit"
+   ]
+  },
+  {
+   "name": "Accounts Payable",
+   "category": "Finance & Accounting",
+   "aliases": [
+    "accounts receivable",
+    "accounts payable/receivable"
+   ]
+  },
+  {
+   "name": "QuickBooks",
+   "category": "Finance & Accounting"
+  },
+  {
+   "name": "Budgeting",
+   "category": "Finance & Accounting",
+   "aliases": [
+    "budget planning",
+    "financial forecasting"
+   ]
+  },
+  {
+   "name": "SAP",
+   "category": "Finance & Accounting",
+   "match_name": false,
+   "aliases": [
+    "sap fico",
+    "sap erp"
+   ],
+   "exact_aliases": [
+    "SAP"
+   ],
+   "context": [
+    "erp",
+    "fico",
+    "accounting",
+    "finance",
+    "hana"
+   ]
+  },
+  {
+   "name": "Recruitment",
+   "category": "HR & Management",
+   "aliases": [
+    "talent acquisition",
+    "recruiting",
+    "sourcing"
+   ]
+  },
+  {
+   "name": "Onboarding",
+   "category": "HR & Management",
+   "aliases": [
+    "employee onboarding"
+   ]
+  },
+  {
+   "name": "Payroll",
+   "category": "HR & Management",
+   "aliases": [
+    "payroll processing"
+   ]
+  },
+  {
+   "name": "Employee Engagement",
+   "category": "HR & Management",
+   "aliases": [
+    "employee relations"
+   ]
+  },
+  {
+   "name": "HRMS",
+   "category": "HR & Management",
+   "aliases": [
+    "hris"
+   ]
+  },
+  {
+   "name": "Performance Management",
+   "category": "HR & Management",
+   "aliases": [
+    "performance appraisal"
+   ]
+  },
+  {
+   "name": "Training and Development",
+   "category": "HR & Management",
+   "aliases": [
+    "learning and development",
+    "l&d"
+   ]
+  },
+  {
+   "name": "Project Management",
+   "category": "HR & Management",
+   "aliases": [
+    "project planning"
+   ]
+  },
+  {
+   "name": "Leadership",
+   "category": "HR & Management",
+   "aliases": [
+    "team leadership",
+    "team management"
+   ]
+  },
+  {
+   "name": "Communication",
+   "category": "Soft Skills",
+   "aliases": [
+    "communication skills",
+    "verbal communication",
+    "written communication"
+   ]
+  },
+  {
+   "name": "Teamwork",
+   "category": "Soft Skills",
+   "aliases": [
+    "team player",
+    "collaboration",
+    "team collaboration"
+   ]
+  },
+  {
+   "name": "Problem Solving",
+   "category": "Soft Skills",
+   "aliases": [
+    "problem-solving",
+    "analytical skills",
+    "analytical thinking"
+   ]
+  },
+  {
+   "name": "Time Management",
+   "category": "Soft Skills"
+  },
+  {
+   "name": "Presentation Skills",
+   "category": "Soft Skills",
+   "aliases": [
+    "public speaking"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+  "model_version": "job-match-tfidf-cosine-1",
+  "trained_at": "2026-10-09T04:44:46+00:00",
+  "kind": "TF-IDF term weights (unsupervised). The match score is a formula over these weights plus skill, experience, education and preference rules.",
+  "vocabulary_size": 8657,
+  "corpus": {
+    "documents": 1300,
+    "files": {
+      "resumes.csv": 1300
+    },
+    "description": "1300 documents from resumes.csv (synthetic)"
+  },
+  "hyperparameters": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "max_df": 0.8,
+    "sublinear_tf": true,
+    "max_features": 30000
+  },
+  "environment": {
+    "scikit_learn": "1.9.1"
+  },
+  "files": {
+    "vectorizer_sha256": "35ee2c87148a08ebe246eb8b068077ff77e01a9cda8138e94f90d7cd65952c4f"
+  },
+  "limitations": "Term weights come from the bundled synthetic resumes unless you add real documents. There are no match labels, so the score is not validated against hiring outcomes."
+}

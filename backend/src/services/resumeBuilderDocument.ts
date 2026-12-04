@@ -1,0 +1,22 @@
+import type { ResumeBuilderContent, ResumeSection } from "../models/ResumeBuilderVersion";
+
+const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
+const textBlock = (value: string) => escapeHtml(value).replace(/\n/g, "<br>");
+
+export function renderResumeDocument(input: { name: string; template: string; content: ResumeBuilderContent; sectionOrder: ResumeSection[] }) {
+  const { content } = input;
+  const sections: Record<ResumeSection, string> = {
+    summary: content.summary ? `<section><h2>Professional summary</h2><p>${textBlock(content.summary)}</p></section>` : "",
+    skills: content.skills.length ? `<section><h2>Skills</h2><p>${content.skills.map(escapeHtml).join(" · ")}</p></section>` : "",
+    experience: content.experience.length ? `<section><h2>Experience</h2>${content.experience.map((item) => `<article><div class="row"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml([item.startDate, item.endDate].filter(Boolean).join(" – "))}</span></div><div class="row"><span>${escapeHtml(item.company)}${item.location ? ` · ${escapeHtml(item.location)}` : ""}</span></div>${item.bullets.length ? `<ul>${item.bullets.filter(Boolean).map((bullet) => `<li>${textBlock(bullet)}</li>`).join("")}</ul>` : ""}</article>`).join("")}</section>` : "",
+    education: content.education.length ? `<section><h2>Education</h2>${content.education.map((item) => `<article><div class="row"><strong>${escapeHtml([item.degree, item.field].filter(Boolean).join(" · "))}</strong><span>${escapeHtml([item.startDate, item.endDate].filter(Boolean).join(" – "))}</span></div><div>${escapeHtml(item.institution)}</div>${item.details ? `<p>${textBlock(item.details)}</p>` : ""}</article>`).join("")}</section>` : "",
+    projects: content.projects.length ? `<section><h2>Projects</h2>${content.projects.map((item) => `<article><div class="row"><strong>${escapeHtml(item.name)}</strong>${item.link ? `<span>${escapeHtml(item.link)}</span>` : ""}</div>${item.technologies ? `<div>${escapeHtml(item.technologies)}</div>` : ""}${item.bullets.length ? `<ul>${item.bullets.filter(Boolean).map((bullet) => `<li>${textBlock(bullet)}</li>`).join("")}</ul>` : ""}</article>`).join("")}</section>` : "",
+    certifications: content.certifications.length ? `<section><h2>Certifications</h2>${content.certifications.map((item) => `<article><div class="row"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.date)}</span></div><div>${escapeHtml(item.issuer)}</div></article>`).join("")}</section>` : "",
+  };
+  const body = input.sectionOrder.map((section) => sections[section]).join("");
+  const contact = [content.contact.email, content.contact.phone, content.contact.location, content.contact.linkedin, content.contact.website].filter(Boolean).map(escapeHtml).join(" · ");
+  const template = ["classic", "minimal", "modern"].includes(input.template) ? input.template : "classic";
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>${escapeHtml(content.contact.fullName || input.name)} - Resume</title><style>
+    @page{size:letter;margin:0.62in}*{box-sizing:border-box}body{margin:0;color:#172b3a;background:#fff;font:10.5pt/1.45 Arial,Helvetica,sans-serif}.resume{max-width:8.5in;margin:0 auto}.head{padding-bottom:12px;border-bottom:2px solid #0f7f89}.modern .head{border-color:#135d73}.minimal .head{border-bottom:1px solid #aab8c4}h1{font-size:23pt;line-height:1.15;margin:0 0 5px;color:#112c3c}h2{font-size:12pt;margin:18px 0 6px;padding-bottom:3px;border-bottom:1px solid #cbd5dc;text-transform:uppercase;letter-spacing:.06em;color:#145a68}p{margin:3px 0 7px}.contact{color:#506475;font-size:9pt}.row{display:flex;justify-content:space-between;gap:16px}article{margin:0 0 10px;break-inside:avoid}article .row+ .row{color:#405566;font-size:9.5pt}ul{padding-left:19px;margin:4px 0}li{margin:2px 0}section{break-inside:auto}@media(max-width:600px){body{font-size:10pt;padding:18px}.row{display:block}.row span{display:block}}@media print{body{padding:0}.resume{max-width:none}}
+    </style></head><body><main class="resume ${template}"><header class="head"><h1>${escapeHtml(content.contact.fullName || input.name)}</h1><div class="contact">${contact}</div></header>${body}</main></body></html>`;
+}

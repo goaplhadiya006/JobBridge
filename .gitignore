@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.log
+uploads/
+__pycache__/
+.venv/
+venv/
+*.pyc
+.DS_Store
+ml/.env
+
+# Browser profile
+.headless-chrome-profile/

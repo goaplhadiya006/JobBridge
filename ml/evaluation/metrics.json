@@ -1,0 +1,554 @@
+{
+  "model_version": "resume-clf-tfidf-lr-1",
+  "results": {
+    "test": {
+      "n": 260,
+      "accuracy": 1.0,
+      "macro": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "weighted": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "per_class": {
+        "Accountant": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 26
+        },
+        "Data Analyst": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 26
+        },
+        "Data Scientist": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 26
+        },
+        "Digital Marketing": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 26
+        },
+        "HR": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 26
+        },
+        "ML Engineer": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 26
+        },
+        "Python Developer": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 26
+        },
+        "Software Developer": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 26
+        },
+        "UI/UX Designer": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 26
+        },
+        "Web Developer": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 26
+        }
+      },
+      "confusion_matrix": [
+        [
+          26,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          26,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          26,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          26,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          26,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          26,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          26,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          26,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          26,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          26
+        ]
+      ],
+      "labels": [
+        "Accountant",
+        "Data Analyst",
+        "Data Scientist",
+        "Digital Marketing",
+        "HR",
+        "ML Engineer",
+        "Python Developer",
+        "Software Developer",
+        "UI/UX Designer",
+        "Web Developer"
+      ],
+      "baseline_most_frequent_accuracy": 0.1,
+      "log_loss": 0.002377809344879891
+    },
+    "cv_on_training_part": {
+      "0.5": {
+        "macro_f1": 1.0,
+        "log_loss": 0.2756877437116755
+      },
+      "2.0": {
+        "macro_f1": 1.0,
+        "log_loss": 0.09898685971742352
+      },
+      "10.0": {
+        "macro_f1": 1.0,
+        "log_loss": 0.031342741785557064
+      },
+      "50.0": {
+        "macro_f1": 1.0,
+        "log_loss": 0.011122317212634101
+      },
+      "200.0": {
+        "macro_f1": 1.0,
+        "log_loss": 0.004908720656397701
+      }
+    },
+    "holdout": {
+      "n": 400,
+      "accuracy": 0.905,
+      "macro": {
+        "precision": 0.9073903069801397,
+        "recall": 0.9049999999999999,
+        "f1": 0.9044635673202384
+      },
+      "weighted": {
+        "precision": 0.9073903069801397,
+        "recall": 0.905,
+        "f1": 0.9044635673202382
+      },
+      "per_class": {
+        "Accountant": {
+          "precision": 0.926829268292683,
+          "recall": 0.95,
+          "f1": 0.9382716049382716,
+          "support": 40
+        },
+        "Data Analyst": {
+          "precision": 0.9230769230769231,
+          "recall": 0.9,
+          "f1": 0.9113924050632911,
+          "support": 40
+        },
+        "Data Scientist": {
+          "precision": 0.96875,
+          "recall": 0.775,
+          "f1": 0.8611111111111112,
+          "support": 40
+        },
+        "Digital Marketing": {
+          "precision": 0.9069767441860465,
+          "recall": 0.975,
+          "f1": 0.9397590361445783,
+          "support": 40
+        },
+        "HR": {
+          "precision": 0.9512195121951219,
+          "recall": 0.975,
+          "f1": 0.9629629629629629,
+          "support": 40
+        },
+        "ML Engineer": {
+          "precision": 0.8444444444444444,
+          "recall": 0.95,
+          "f1": 0.8941176470588236,
+          "support": 40
+        },
+        "Python Developer": {
+          "precision": 0.7857142857142857,
+          "recall": 0.825,
+          "f1": 0.8048780487804879,
+          "support": 40
+        },
+        "Software Developer": {
+          "precision": 0.925,
+          "recall": 0.925,
+          "f1": 0.925,
+          "support": 40
+        },
+        "UI/UX Designer": {
+          "precision": 0.95,
+          "recall": 0.95,
+          "f1": 0.95,
+          "support": 40
+        },
+        "Web Developer": {
+          "precision": 0.8918918918918919,
+          "recall": 0.825,
+          "f1": 0.8571428571428571,
+          "support": 40
+        }
+      },
+      "confusion_matrix": [
+        [
+          38,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          36,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          31,
+          0,
+          0,
+          4,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          39,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          39,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          38,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          2,
+          33,
+          2,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          37,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          38,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          4,
+          1,
+          1,
+          33
+        ]
+      ],
+      "labels": [
+        "Accountant",
+        "Data Analyst",
+        "Data Scientist",
+        "Digital Marketing",
+        "HR",
+        "ML Engineer",
+        "Python Developer",
+        "Software Developer",
+        "UI/UX Designer",
+        "Web Developer"
+      ],
+      "log_loss": 0.4673992859363081,
+      "mean_confidence_when_right": 0.7255672206407107,
+      "mean_confidence_when_wrong": 0.49859676292778643
+    }
+  },
+  "top_terms": {
+    "Accountant": [
+      "accounts",
+      "statements",
+      "gst",
+      "financial",
+      "payable",
+      "accounts payable",
+      "prepared",
+      "bank"
+    ],
+    "Data Analyst": [
+      "trends",
+      "sales",
+      "customer",
+      "bi",
+      "power",
+      "power bi",
+      "data",
+      "reports"
+    ],
+    "Data Scientist": [
+      "feature",
+      "feature engineering",
+      "regression",
+      "data scientist",
+      "scientist",
+      "models",
+      "exploratory data",
+      "performed"
+    ],
+    "Digital Marketing": [
+      "marketing",
+      "seo",
+      "ads",
+      "social media",
+      "social",
+      "media",
+      "campaign",
+      "cost"
+    ],
+    "HR": [
+      "hr",
+      "recruitment",
+      "employee",
+      "engagement",
+      "employee engagement",
+      "end",
+      "payroll",
+      "law"
+    ],
+    "ML Engineer": [
+      "deployed",
+      "models",
+      "model",
+      "image",
+      "kubernetes",
+      "deep learning",
+      "deep",
+      "learning"
+    ],
+    "Python Developer": [
+      "django",
+      "pytest",
+      "backend",
+      "linux",
+      "schemas wrote",
+      "database schemas",
+      "queries reporting",
+      "wrote optimized"
+    ],
+    "Software Developer": [
+      "algorithms",
+      "structures",
+      "data structures",
+      "java",
+      "microservices",
+      "boot",
+      "spring",
+      "spring boot"
+    ],
+    "UI/UX Designer": [
+      "user",
+      "ui",
+      "ux",
+      "user personas",
+      "personas",
+      "ui ux",
+      "designer",
+      "typography"
+    ],
+    "Web Developer": [
+      "js",
+      "responsive",
+      "react",
+      "css",
+      "express",
+      "frontend",
+      "node js",
+      "node"
+    ]
+  }
+}

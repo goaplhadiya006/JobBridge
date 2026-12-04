@@ -1,0 +1,67 @@
+{
+  "_comment": "Settings for the job match engine (services/job_matcher.py). Edit freely; restart the ML service to apply. `weights` are relative (they are re-normalised, and a component the data can't support, such as education when the candidate has none on file, is left out and the rest are re-normalised). Callers can also send their own weights per request. The 40/40/10/10 split from the project brief is weights text 0.4, skills 0.4, experience 0.1, education 0.1, preferences 0. `category` (the candidate's predicted resume category vs the job's category) is 0 for /ml/match-job so Phase 8 scores are unchanged; /ml/recommend-jobs uses `recommend_weights`.",
+  "weights": {
+    "text": 0.35,
+    "skills": 0.35,
+    "experience": 0.1,
+    "education": 0.1,
+    "preferences": 0.1,
+    "category": 0.0
+  },
+  "text_similarity_full_score": 0.35,
+  "inferred_skill_weight": 0.5,
+  "max_inferred_skills": 12,
+  "experience_smoothing_years": 0.5,
+  "level_min_years": {
+    "fresher": 0,
+    "junior": 1,
+    "mid": 3,
+    "senior": 5
+  },
+  "education_points_lost_per_level": 50,
+  "location_mismatch_score_when_only_home_city_known": 30,
+  "verdicts": [
+    {
+      "min": 70,
+      "label": "Strong candidate"
+    },
+    {
+      "min": 50,
+      "label": "Good fit"
+    },
+    {
+      "min": 30,
+      "label": "Partial fit"
+    },
+    {
+      "min": 0,
+      "label": "Weak fit"
+    }
+  ],
+  "component_labels": [
+    {
+      "min": 95,
+      "label": "Excellent"
+    },
+    {
+      "min": 75,
+      "label": "Good"
+    },
+    {
+      "min": 45,
+      "label": "Fair"
+    },
+    {
+      "min": 0,
+      "label": "Low"
+    }
+  ],
+  "recommend_weights": {
+    "text": 0.3,
+    "skills": 0.3,
+    "experience": 0.08,
+    "education": 0.07,
+    "preferences": 0.1,
+    "category": 0.15
+  }
+}

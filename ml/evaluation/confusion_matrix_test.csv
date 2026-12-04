@@ -1,0 +1,11 @@
+true\predicted,Accountant,Data Analyst,Data Scientist,Digital Marketing,HR,ML Engineer,Python Developer,Software Developer,UI/UX Designer,Web Developer
+Accountant,26,0,0,0,0,0,0,0,0,0
+Data Analyst,0,26,0,0,0,0,0,0,0,0
+Data Scientist,0,0,26,0,0,0,0,0,0,0
+Digital Marketing,0,0,0,26,0,0,0,0,0,0
+HR,0,0,0,0,26,0,0,0,0,0
+ML Engineer,0,0,0,0,0,26,0,0,0,0
+Python Developer,0,0,0,0,0,0,26,0,0,0
+Software Developer,0,0,0,0,0,0,0,26,0,0
+UI/UX Designer,0,0,0,0,0,0,0,0,26,0
+Web Developer,0,0,0,0,0,0,0,0,0,26

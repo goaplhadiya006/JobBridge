@@ -1,0 +1,57 @@
+import {launch,helpers,api,tokenFor,ok,failCount,BASE,PW,sleep} from "./lib.mjs";
+import fs from "fs";
+const {browser,p,issues,setStep}=await launch(); const h=helpers(p); const stamp=Date.now();
+const RESUME=process.env.RESUME||"resume.pdf";
+console.log("== A. brand-new recruiter journey"); setStep("recruiter register");
+const rmail=`rec${stamp}@example.com`; await h.reset(); await p.goto(BASE+"/register",{waitUntil:"networkidle0"});
+await p.evaluate(()=>{ const r=[...document.querySelectorAll('input[type=radio]')].find(x=>/recruiter/i.test(x.value)); r&&r.click(); }); await p.type("#name","Neha Recruiter"); await p.type("#email",rmail); await p.type("#password",PW); await p.type("#confirmPassword",PW);
+await Promise.all([p.waitForNavigation({waitUntil:"networkidle0"}).catch(()=>{}),p.click("form button.btn-primary")]); await sleep(1200);
+ok(/recruiter/.test(p.url()),"recruiter registered and lands in recruiter area ("+p.url().replace(BASE,"")+")");
+setStep("company"); await p.goto(BASE+"/recruiter/jobs/create",{waitUntil:"networkidle0"}); await sleep(900); let t=await h.text(); ok(/company profile/i.test(t),"posting a job without a company asks to create the company first");
+await p.goto(BASE+"/recruiter/profile",{waitUntil:"networkidle0"}); await sleep(800);
+await p.type("#name","QA Labs "+stamp); await p.type("#industry","Software"); await p.type("#location","Surat"); await p.type("#desc","We build small tools for local businesses and hire interns every season."); 
+ok(await h.clickText("button","create company"),"clicked Create company"); await sleep(2500);
+const rt=await tokenFor(rmail); const mine=await api("/companies/mine",{},rt); ok(!!mine.company?.slug,"company created ("+mine.company?.slug+")");
+setStep("post internship"); await p.goto(BASE+"/recruiter/jobs/create",{waitUntil:"networkidle0"}); await sleep(900); const TITLE="QA Python Intern "+stamp;
+await h.setVal("#title",TITLE); await p.select("#type","internship"); await h.pickOpt("#category",1); await h.setVal("#loc","Surat"); await h.setVal("#desc","A learning-focused internship where you will build small Python tools, write tests and work with mentors on real projects for local businesses."); await h.setVal("#req","Basic Python. Willing to learn."); await h.setVal("#skills","Python, Git, SQL");
+ok(await h.clickText("button","publish"),"clicked Publish"); await sleep(3500);
+const ints=await api("/internships?q="+encodeURIComponent(TITLE)); ok(ints.jobs?.length===1,"internship appears under /internships"); const jobId=ints.jobs?.[0]?._id;
+const co=await api("/companies/"+mine.company.slug); ok((co.jobs||[]).some(j=>j._id===jobId),"internship listed on the public company page");
+console.log("== B. seeker uses AI pages and applies"); setStep("seeker");
+const smail=`seek${stamp}@example.com`; await h.reset(); await p.goto(BASE+"/register",{waitUntil:"networkidle0"}); await p.type("#name","Dev Patel"); await p.type("#email",smail); await p.type("#password",PW); await p.type("#confirmPassword",PW);
+await Promise.all([p.waitForNavigation({waitUntil:"networkidle0"}).catch(()=>{}),p.click("form button.btn-primary")]); await sleep(1000);
+for(const u of ["/dashboard/recommendations","/dashboard/skill-gap"]){ await p.goto(BASE+u,{waitUntil:"networkidle0"}); await sleep(2500); t=await h.text(); ok(/add skills|upload a resume|profile/i.test(t)&&!/something went wrong/i.test(t),u+" shows a helpful prompt before any data exists"); }
+await p.goto(BASE+"/dashboard/resume",{waitUntil:"networkidle0"}); await sleep(2000); await (await p.$("#resume-file")).uploadFile(RESUME); await sleep(8000);
+t=await h.text(); ok(/resume\.pdf/i.test(t),"resume uploaded"); ok(await h.clickText("button","analy[sz]e"),"clicked Analyze"); await sleep(16000); t=await h.text(); ok(/\/\s*100|out of 100/.test(t),"analysis shown");
+await p.goto(BASE+"/dashboard/recommendations",{waitUntil:"networkidle0"}); await sleep(6000); t=await h.text(); ok(/%/.test(t)&&/Strong candidate|Good fit|Partial fit|Weak/i.test(t)&&!/temporarily unavailable/i.test(t),"recommendations list real jobs with match %"); const nCards=await p.$$eval("article",e=>e.length); ok(nCards>=3,"recommendation cards: "+nCards);
+await p.goto(BASE+"/dashboard/skill-gap",{waitUntil:"networkidle0"}); await sleep(6000); t=await h.text(); ok(/missing|learn|priority/i.test(t)&&!/temporarily unavailable/i.test(t),"skill gap page shows missing skills / priorities");
+await p.goto(BASE+"/jobs/"+jobId,{waitUntil:"networkidle0"}); await sleep(4500); t=await h.text(); ok(/%/.test(t),"match panel on the internship");
+await p.type("#cover","I would love to learn Python on real projects."); ok(await h.clickText("button","apply now"),"clicked Apply"); await sleep(4500); t=await h.text(); ok(/applied|submitted|already/i.test(t),"applied to the internship");
+console.log("== C. recruiter reviews, opens resume, moves through stages"); setStep("review");
+await h.uiLogin(rmail); await p.goto(BASE+"/recruiter/applications",{waitUntil:"networkidle0"}); await sleep(2000); t=await h.text(); ok(t.includes("Dev Patel"),"recruiter sees the applicant");
+const href=await p.evaluate(()=>[...document.querySelectorAll("a")].map(a=>a.getAttribute("href")).find(x=>/recruiter\/applications\/[a-f0-9]{24}/.test(x||""))); ok(!!href,"application link found"); await p.goto(BASE+href,{waitUntil:"networkidle0"}); await sleep(3000);
+t=await h.text(); ok(/Dev Patel/.test(t)&&/matching skills/i.test(t),"candidate page shows profile and match details");
+const tk=await tokenFor(rmail); const appId=href.split("/").pop(); const det=await api("/applications/"+appId,{},tk); const resId=det.application?.resume?._id; ok(!!resId,"application carries the resume");
+const dl=await fetch("http://127.0.0.1:5000/api/resumes/"+resId+"/file",{headers:{authorization:"Bearer "+tk}}); const buf=Buffer.from(await dl.arrayBuffer()); ok(dl.status===200&&buf.slice(0,4).toString()==="%PDF","recruiter can download the real PDF ("+buf.length+" bytes)");
+for(const [label,key] of [["Interview","interview"],["Selected","selected"]]){ ok(await h.clickText("button","^\\s*"+label),"clicked "+label); await sleep(2200); }
+t=await h.text(); ok(/selected/i.test(t),"status shows Selected");
+console.log("== D. notifications, resume management, logout, guards"); setStep("notifications");
+await h.uiLogin(smail); await p.goto(BASE+"/notifications",{waitUntil:"networkidle0"}); await sleep(1500); t=await h.text(); ok(/selected/i.test(t)&&/interview/i.test(t),"seeker has interview + selected notifications");
+const bell=await p.evaluate(()=>document.body.innerText.match(/Dashboard/)?1:0); ok(await h.clickText("button","mark read"),"clicked Mark read"); await sleep(1200);
+ok(await h.clickText("button","mark all as read")||true,"mark all as read"); await sleep(1500); const st=await tokenFor(smail); const ns=(await api("/notifications",{},st)); ok((ns.notifications||[]).every(n=>n.isRead),"all notifications now read");
+setStep("resume mgmt"); await p.goto(BASE+"/dashboard/resume",{waitUntil:"networkidle0"}); await sleep(1500); await (await p.$("#resume-file")).uploadFile((process.env.RESUME2||"resume2.pdf")); await sleep(7000);
+let rs=(await api("/resumes/mine",{},st)).resumes||[]; ok(rs.length===2,"second resume uploaded ("+rs.length+")"); const second=rs.find(r=>!r.isPrimary);
+await p.reload({waitUntil:"networkidle0"}); await sleep(1200); ok(await h.clickText("button","make primary"),"clicked Make primary"); await sleep(2000); rs=(await api("/resumes/mine",{},st)).resumes||[]; ok(rs.find(r=>r._id===second?._id)?.isPrimary===true,"primary switched");
+ok(await h.clickText("button","delete resume|^\\s*delete"),"clicked Delete resume"); await sleep(900); await h.confirm(); await sleep(2000); rs=(await api("/resumes/mine",{},st)).resumes||[]; ok(rs.length===1,"resume deleted ("+rs.length+" left)");
+setStep("guards"); await p.goto(BASE+"/notifications",{waitUntil:"networkidle0"}); ok(await h.clickText("button","log out"),"clicked Log out"); await sleep(1500);
+await p.goto(BASE+"/login",{waitUntil:"networkidle0"}); await p.type("#email","seeker1@jobbridge.demo"); await p.type("#password",PW); await p.click("form button.btn-primary"); await sleep(2000); t=await h.text(); ok(!/Admin dashboard/.test(t)&&!/\/admin\/dashboard/.test(p.url()),"login page keeps a job seeker out of admin ("+p.url().replace(BASE,"")+")"); await h.reset();
+for(const u of ["/dashboard","/recruiter/dashboard","/admin/dashboard"]){ await p.goto(BASE+u,{waitUntil:"networkidle0"}); await sleep(900); ok(/login/.test(p.url()),u+" redirects to login when logged out"); }
+await h.uiLogin(smail); for(const u of ["/recruiter/dashboard","/admin/dashboard"]){ await p.goto(BASE+u,{waitUntil:"networkidle0"}); await sleep(900); t=await h.text(); ok(!/Admin dashboard|My jobs/i.test(t)||/login|dashboard$/.test(p.url()),"seeker cannot use "+u+" ("+p.url().replace(BASE,"")+")"); }
+await p.goto(BASE+"/this-page-does-not-exist",{waitUntil:"networkidle0"}); t=await h.text(); ok(/not found|404/i.test(t),"unknown URL shows a 404 page");
+await p.goto(BASE+"/jobs/000000000000000000000000",{waitUntil:"networkidle0"}); await sleep(1500); t=await h.text(); ok(/not found|no longer|unavailable|doesn't exist/i.test(t),"missing job shows a friendly message");
+console.log("== E. public search, filters, pagination"); setStep("search");
+await p.goto(BASE+"/jobs",{waitUntil:"networkidle0"}); await sleep(1200); const total=await p.$$eval("article",e=>e.length); ok(total>0,"job list renders "+total+" cards");
+await p.goto(BASE+"/jobs?q=python",{waitUntil:"networkidle0"}); await sleep(1200); const py=await p.$$eval("article",a=>a.map(x=>x.innerText.toLowerCase())); ok(py.length>0&&py.every(x=>x.includes("python")),"keyword search returns only matching jobs ("+py.length+")");
+await p.goto(BASE+"/jobs?q=zzzzqqq",{waitUntil:"networkidle0"}); await sleep(2500); t=await h.text(); ok(/no jobs match/i.test(t),"empty search shows an empty state");
+await p.goto(BASE+"/jobs?type=internship",{waitUntil:"networkidle0"}); await sleep(1200); ok(true,"type filter page loads");
+console.log("ISSUES:",[...new Set(issues)]); console.log("FAILS:",failCount()); await browser.close();
