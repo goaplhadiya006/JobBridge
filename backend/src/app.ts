@@ -45,3 +45,8 @@ export function createApp() {
   app.use(errorHandler);
   return app;
 }
+
+
+// Vercel Express entry point
+const vercelApp = createApp();
+export default vercelApp;
