@@ -1,21 +1,4 @@
-﻿import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { createApp } from "../src/app";
-import { connectDB } from "../src/config/db";
+﻿
+import app from "../src/app";
 
-const app = createApp();
-
-export default async function handler(
-  req: VercelRequest,
-  res: VercelResponse
-) {
-  try {
-    await connectDB();
-    return app(req, res);
-  } catch (error) {
-    console.error("Vercel API error:", error);
-    return res.status(503).json({
-      success: false,
-      message: "Service temporarily unavailable",
-    });
-  }
-}
+export default app;

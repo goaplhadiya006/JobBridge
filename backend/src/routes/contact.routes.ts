@@ -2,7 +2,7 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { env } from "../config/env";
 import { sendMessage } from "../controllers/contact.controller";
-import { authenticate } from "../middleware/auth";
+import { optionalAuth } from "../middleware/auth";
 import { validate } from "../middleware/validate";
 import { contactSchema } from "../validators/admin.validators";
 
@@ -17,5 +17,5 @@ const contactLimiter = rateLimit({
 });
 
 const router = Router();
-router.post("/", authenticate, contactLimiter, validate(contactSchema), sendMessage);
+router.post("/", optionalAuth, contactLimiter, validate(contactSchema), sendMessage);
 export default router;
