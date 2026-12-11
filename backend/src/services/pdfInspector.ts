@@ -1,4 +1,5 @@
 ﻿
+import { CanvasFactory } from "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
 import { ApiError } from "../utils/ApiError";
 
@@ -18,6 +19,7 @@ export const hasPdfSignature = (buf: Buffer) =>
 export async function inspectPdf(upload: Buffer): Promise<PdfInfo> {
   const parser = new PDFParse({
     data: new Uint8Array(upload),
+    CanvasFactory,
   });
 
   let timer: NodeJS.Timeout | undefined;
@@ -25,7 +27,6 @@ export async function inspectPdf(upload: Buffer): Promise<PdfInfo> {
   try {
     const work = (async () => {
       const info = await parser.getInfo();
-
       const pageCount = info.total;
 
       if (pageCount > MAX_PAGES) {
