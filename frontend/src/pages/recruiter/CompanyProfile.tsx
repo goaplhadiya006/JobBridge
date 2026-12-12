@@ -53,6 +53,8 @@ export default function CompanyProfile() {
   async function onVerificationSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!verificationFile) { toast.error("Choose a company PDF document first."); return; }
+    if (!verificationFile.name.toLowerCase().endsWith(".pdf") || (verificationFile.type && verificationFile.type !== "application/pdf")) { toast.error("Upload a valid PDF company document."); return; }
+    if (verificationFile.size > 3 * 1024 * 1024) { toast.error("The PDF must be 3 MB or smaller."); return; }
     setVerificationBusy(true);
     try {
       const saved = await submitVerificationRequest(verificationFile, verificationNote.trim());
@@ -72,7 +74,7 @@ export default function CompanyProfile() {
       <h1 className="text-2xl font-extrabold">Company profile</h1>
       {!company && <p className="text-sm text-ink-soft">Create your company profile before posting jobs.</p>}
       {company && <p className="text-sm">Public page: <Link className="text-bridge hover:underline" to={`/companies/${company.slug}`}>/companies/{company.slug}</Link></p>}
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="max-w-2xl space-y-4 rounded-lg border border-line bg-white p-5">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-full max-w-3xl space-y-4 rounded-xl border border-line bg-white p-4 shadow-sm sm:p-6">
         <Field label="Company name" htmlFor="name" error={errors.name?.message}><input id="name" className="input" {...register("name")} /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Industry" htmlFor="industry" error={errors.industry?.message}><input id="industry" className="input" {...register("industry")} /></Field>
@@ -84,13 +86,13 @@ export default function CompanyProfile() {
         <Field label="About the company" htmlFor="desc" error={errors.description?.message}><textarea id="desc" rows={5} className="input" {...register("description")} /></Field>
         <button className="btn-primary" disabled={isSubmitting}>{isSubmitting ? "Saving…" : company ? "Save changes" : "Create company"}</button>
       </form>
-      {company && <section className="max-w-2xl space-y-4 rounded-xl border border-line bg-white p-5" aria-labelledby="verification-heading">
+      {company && <section className="w-full max-w-3xl space-y-4 rounded-xl border border-line bg-white p-4 shadow-sm sm:p-6" aria-labelledby="verification-heading">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="verification-heading" className="text-lg font-bold">Company verification</h2>{company.isVerified && <span className="inline-flex items-center gap-1 rounded-full bg-bridge-tint px-2.5 py-1 text-xs font-semibold text-bridge-dark"><BadgeCheck className="h-4 w-4" aria-hidden />Admin verified</span>}{verification && !company.isVerified && <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${verification.status === "pending" ? "bg-amber-50 text-amber-800" : "bg-red-50 text-red-800"}`}>{verification.status}</span>}</div>
         <p className="text-sm text-ink-soft">Submit a company registration or business document as a PDF. Only you and authorized JobBridge admins can access it; it is never shown on your public company page.</p>
         {verification?.decisionNote && <p className="rounded-lg bg-paper p-3 text-sm"><strong>Admin note:</strong> {verification.decisionNote}</p>}
         {verification && <div className="text-sm text-ink-soft"><p>Submitted document: {verification.documentName}</p><h3 className="mt-3 font-semibold text-ink">Request history</h3><ol className="mt-1 space-y-1">{verification.history.map((item, index) => <li key={`${item.changedAt}-${index}`} className="capitalize">{item.status} · {new Date(item.changedAt).toLocaleString()}{typeof item.actor === "object" && item.actor.name ? ` · ${item.actor.name}` : ""}{item.note ? ` · ${item.note}` : ""}</li>)}</ol></div>}
         {!company.isVerified && verification?.status !== "pending" && <form onSubmit={onVerificationSubmit} className="space-y-3 border-t border-line pt-4">
-          <label className="block text-sm font-medium" htmlFor="verification-document">Company document (PDF)<input id="verification-document" type="file" accept="application/pdf,.pdf" className="input mt-1 file:mr-3 file:rounded file:border-0 file:bg-paper file:px-3 file:py-1" onChange={(event) => setVerificationFile(event.target.files?.[0] ?? null)} /></label>
+          <label className="block text-sm font-medium" htmlFor="verification-document">Company document (PDF, up to 3 MB)<input id="verification-document" type="file" accept="application/pdf,.pdf" className="input mt-1 file:mr-3 file:rounded file:border-0 file:bg-paper file:px-3 file:py-1" onChange={(event) => { const file = event.target.files?.[0] ?? null; setVerificationFile(file); if (file && (!file.name.toLowerCase().endsWith(".pdf") || (file.type && file.type !== "application/pdf"))) toast.error("Choose a PDF file."); else if (file && file.size > 3 * 1024 * 1024) toast.error("The PDF must be 3 MB or smaller."); }} /></label>
           <label className="block text-sm font-medium" htmlFor="verification-note">Message for reviewer (optional)<textarea id="verification-note" className="input mt-1" rows={3} maxLength={1000} value={verificationNote} onChange={(event) => setVerificationNote(event.target.value)} /></label>
           <button type="submit" className="btn-primary" disabled={verificationBusy}><FileUp className="h-4 w-4" aria-hidden />{verificationBusy ? "Submitting…" : "Submit for verification"}</button>
         </form>}

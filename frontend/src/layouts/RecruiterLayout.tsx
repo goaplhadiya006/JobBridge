@@ -1,7 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Briefcase, Building2, CalendarDays, ExternalLink, LayoutDashboard, ListChecks, LogOut } from "lucide-react";
 import ClientPageFrame from "@/components/ClientPageFrame";
-import SiteFooter from "@/components/SiteFooter";
 import LogoMark from "@/components/LogoMark";
 import { useAuth } from "@/contexts/AuthContext";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -35,19 +34,18 @@ export default function RecruiterLayout() {
           </div>
         </div>
       </header>
-      <ClientPageFrame className="!my-0 flex-1">
-        <div className="mx-auto grid w-full max-w-6xl gap-5 sm:gap-6 md:grid-cols-[200px_minmax(0,1fr)]">
-          <nav aria-label="Recruiter" className="client-nav flex min-w-0 snap-x snap-mandatory gap-1 overflow-x-auto pb-2 md:flex-col md:overflow-visible md:pb-0">
+      <ClientPageFrame className="!my-0 flex-1 px-3 py-4 sm:px-5 sm:py-7 lg:px-6">
+        <div className="mx-auto grid w-full max-w-7xl gap-5 sm:gap-7 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <nav aria-label="Recruiter" className="client-nav flex min-w-0 snap-x snap-mandatory gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
             {nav.map(({ to, label, icon: Icon }) => (
               <NavLink key={to} to={to} className={({ isActive }) => `flex min-h-10 shrink-0 snap-start items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition duration-150 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bridge ${isActive ? "bg-bridge-tint text-bridge-dark" : "text-ink-soft hover:bg-white hover:text-ink"}`}>
                 <Icon className="h-4 w-4" aria-hidden /> {label}
               </NavLink>
             ))}
           </nav>
-          <section className="min-w-0"><Outlet /></section>
+          <section className="min-w-0 rounded-2xl border border-line/80 bg-white p-4 shadow-sm sm:p-6 lg:p-8"><Outlet /></section>
         </div>
       </ClientPageFrame>
-      <SiteFooter />
     </div>
   );
 }

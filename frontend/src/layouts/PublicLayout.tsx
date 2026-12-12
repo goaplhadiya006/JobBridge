@@ -4,7 +4,7 @@ import SiteFooter from "@/components/SiteFooter";
 
 export default function PublicLayout() {
   const pathname = useLocation().pathname;
-  const hideShell = pathname === "/oauth/callback";
+  const hideShell = pathname === "/oauth/callback" || pathname.startsWith("/recruiter");
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50/30">

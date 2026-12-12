@@ -74,7 +74,7 @@ export default function JobFormPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-extrabold">{editing ? "Edit job" : "Post a job or internship"}</h1>
-      <form onSubmit={save("draft")} noValidate className="max-w-3xl space-y-4 rounded-lg border border-line bg-white p-5">
+      <form onSubmit={save("draft")} noValidate className="w-full max-w-4xl space-y-4 rounded-xl border border-line bg-white p-4 shadow-sm sm:p-6">
         <Field label="Title" htmlFor="title" error={errors.title?.message}><input id="title" className="input" {...register("title")} /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Type" htmlFor="type" error={errors.type?.message}><select id="type" className="input" {...register("type")}><option value="full_time">Full-time</option><option value="part_time">Part-time</option><option value="contract">Contract</option><option value="internship">Internship</option></select></Field>
