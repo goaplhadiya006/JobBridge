@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { Award, Bell, BellRing, Bookmark, BriefcaseBusiness, FileText, LayoutDashboard, ListChecks, Map, MessageSquareText, Settings, Sparkles, Target, UserRound, WandSparkles } from "lucide-react";
 import ClientPageFrame from "@/components/ClientPageFrame";
-import ThemeToggle from "@/components/ThemeToggle";
 
 const nav = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard, end: true },
@@ -53,7 +52,6 @@ export default function DashboardLayout() {
           <p className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-bridge-dark"><Sparkles className="h-3.5 w-3.5" aria-hidden /> Candidate space</p>
           <p className="mt-1 text-sm text-ink-soft">Your career tools, all in one place.</p>
         </div>
-        <ThemeToggle className="relative z-10" />
         <div className="candidate-dashboard__orbit" aria-hidden="true"><span /><span /><i /></div>
       </header>
       <div className="relative z-10 grid w-full gap-5 sm:gap-6 md:grid-cols-[200px_minmax(0,1fr)]">

@@ -3,7 +3,6 @@ import { Briefcase, Building2, CalendarDays, ExternalLink, LayoutDashboard, List
 import ClientPageFrame from "@/components/ClientPageFrame";
 import LogoMark from "@/components/LogoMark";
 import { useAuth } from "@/contexts/AuthContext";
-import ThemeToggle from "@/components/ThemeToggle";
 
 const nav = [
   { to: "/recruiter/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -25,7 +24,6 @@ export default function RecruiterLayout() {
             <span className="workspace-header__badge">Recruiter</span>
           </Link>
           <div className="workspace-header__actions">
-            <ThemeToggle />
             <span className="workspace-header__user">{user?.name}</span>
             <Link to="/" aria-label="View public site" className="btn-ghost workspace-header__site"><ExternalLink className="h-4 w-4" aria-hidden /> <span>View site</span></Link>
             <button aria-label="Log out" className="btn-primary workspace-header__logout" onClick={async () => { await logout(); navigate("/login", { replace: true }); }}>

@@ -3031,6 +3031,18 @@ html.dark .candidate-overview .overview-stat--red .overview-stat__icon {
   .candidate-recommendation__score { width: 3.4rem; }
 }
 
+/* Keep recruiter controls usable on narrow phones without letting the header overflow. */
+@media (max-width: 640px) {
+  .workspace-header--recruiter .workspace-header__inner { width: calc(100% - 1rem); gap: .35rem; }
+  .workspace-header--recruiter .workspace-header__brand { gap: .35rem; font-size: .95rem; }
+  .workspace-header--recruiter .workspace-header__actions { gap: .3rem; }
+  .workspace-header--recruiter .workspace-header__user,
+  .workspace-header--recruiter .workspace-header__site span,
+  .workspace-header--recruiter .workspace-header__logout span { display: none; }
+  .workspace-header--recruiter .workspace-header__site,
+  .workspace-header--recruiter .workspace-header__logout { min-height: 2.2rem; padding-inline: .6rem !important; }
+}
+
 /* One typography baseline, with a Gujarati-capable local fallback after the brand font. */
 html, body, button, input, textarea, select { font-family: var(--font-ui); }
 body { font-size: var(--font-size-body); line-height: var(--line-height-body); }

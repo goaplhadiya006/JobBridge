@@ -63,7 +63,7 @@ export default function RecruiterDashboard() {
         ))}
         </dl>
       </section>
-      {company && jobs.length === 0 && !loading && <div className="rounded-xl border border-dashed border-line bg-paper/70 p-5 text-sm"><p className="font-semibold">Ready to meet your next great candidate?</p><p className="mt-1 text-ink-soft">Create your first opening and start receiving applications.</p><Link to="/recruiter/jobs/create" className="mt-3 inline-flex items-center gap-2 font-semibold text-bridge hover:underline">Create your first job <ArrowRight className="h-4 w-4" aria-hidden /></Link></div>}
+      {company && jobs.length === 0 && !loading && !error && <div className="rounded-xl border border-dashed border-line bg-paper/70 p-5 text-sm"><p className="font-semibold">Ready to meet your next great candidate?</p><p className="mt-1 text-ink-soft">Create your first opening and start receiving applications.</p><Link to="/recruiter/jobs/create" className="mt-3 inline-flex items-center gap-2 font-semibold text-bridge hover:underline">Create your first job <ArrowRight className="h-4 w-4" aria-hidden /></Link></div>}
     </div>
   );
 }
