@@ -12,31 +12,37 @@ import { escapeRegex } from "../utils/slug";
 
 const validId = (id: string, label: string) => { if (!Types.ObjectId.isValid(id)) throw ApiError.notFound(`${label} not found.`); return new Types.ObjectId(id); };
 
-async function companySignals(companyId: Types.ObjectId) {
-  const company = await Company.findById(companyId).select("name website owner").lean();
+type CompanySignalTarget = { _id: Types.ObjectId; name: string; website?: string; owner: Types.ObjectId };
+type JobSignalTarget = { _id: Types.ObjectId; title: string; location: string; company: Types.ObjectId | { _id: Types.ObjectId }; postedBy: Types.ObjectId };
+
+async function companySignals(companyId: Types.ObjectId, knownCompany?: CompanySignalTarget | null) {
+  const company = knownCompany === undefined ? await Company.findById(companyId).select("name website owner").lean() as CompanySignalTarget | null : knownCompany;
   if (!company) return [] as string[];
   const signals: string[] = [];
-  const nameMatches = await Company.countDocuments({ _id: { $ne: companyId }, name: new RegExp(`^${escapeRegex(company.name)}$`, "i"), isBlocked: { $ne: true } });
-  if (nameMatches) signals.push(`${nameMatches} other visible company profile(s) have the same name.`);
   let domain = "";
   try { if (company.website) domain = new URL(company.website).hostname.replace(/^www\./i, "").toLowerCase(); } catch { /* invalid legacy website is not a signal */ }
+  const [nameMatches, sameDomain, recentJobs] = await Promise.all([
+    Company.countDocuments({ _id: { $ne: companyId }, name: new RegExp(`^${escapeRegex(company.name)}$`, "i"), isBlocked: { $ne: true } }),
+    domain ? Company.find({ _id: { $ne: companyId }, isBlocked: { $ne: true }, website: { $exists: true } }).select("website").lean() : Promise.resolve([]),
+    Job.countDocuments({ postedBy: company.owner, createdAt: { $gte: new Date(Date.now() - 30 * 86400000) } }),
+  ]);
+  if (nameMatches) signals.push(`${nameMatches} other visible company profile(s) have the same name.`);
   if (domain) {
-    const sameDomain = await Company.find({ _id: { $ne: companyId }, isBlocked: { $ne: true }, website: { $exists: true } }).select("website").lean();
     const matches = sameDomain.filter((row) => { try { return new URL(row.website!).hostname.replace(/^www\./i, "").toLowerCase() === domain; } catch { return false; } }).length;
     if (matches) signals.push(`${matches} other visible company profile(s) list the same website domain.`);
   }
-  const recentJobs = await Job.countDocuments({ postedBy: company.owner, createdAt: { $gte: new Date(Date.now() - 30 * 86400000) } });
   if (recentJobs >= 10) signals.push(`${recentJobs} job postings were created by this recruiter in the last 30 days.`);
   return signals;
 }
 
-async function targetSignals(targetType: "job" | "company", targetId: Types.ObjectId) {
-  if (targetType === "company") return companySignals(targetId);
-  const job = await Job.findById(targetId).select("title location company postedBy").lean();
+async function targetSignals(targetType: "job" | "company", targetId: Types.ObjectId, knownTarget?: JobSignalTarget | CompanySignalTarget | null) {
+  if (targetType === "company") return companySignals(targetId, knownTarget as CompanySignalTarget | null | undefined);
+  const job = knownTarget === undefined ? await Job.findById(targetId).select("title location company postedBy").lean() as JobSignalTarget | null : knownTarget as JobSignalTarget | null;
   if (!job) return [] as string[];
+  const companyId = "_id" in job.company ? job.company._id : job.company;
   const since = new Date(Date.now() - 90 * 86400000);
   const [sameCompany, sameTitleLocation] = await Promise.all([
-    Job.countDocuments({ _id: { $ne: job._id }, company: job.company, createdAt: { $gte: since }, title: new RegExp(`^${escapeRegex(job.title)}$`, "i") }),
+    Job.countDocuments({ _id: { $ne: job._id }, company: companyId, createdAt: { $gte: since }, title: new RegExp(`^${escapeRegex(job.title)}$`, "i") }),
     Job.countDocuments({ _id: { $ne: job._id }, createdAt: { $gte: since }, location: new RegExp(`^${escapeRegex(job.location)}$`, "i"), title: new RegExp(`^${escapeRegex(job.title)}$`, "i") }),
   ]);
   const signals: string[] = [];
@@ -125,12 +131,32 @@ export const listReports = asyncHandler(async (req, res) => {
       .populate({ path: "reporter", select: "name email" }).populate({ path: "history.actor", select: "name role" }).lean(),
     ModerationReport.countDocuments(filter),
   ]);
+  const jobIds = [...new Map(items.filter((item) => item.targetType === "job").map((item) => [String(item.target), item.target])).values()];
+  const companyIds = [...new Map(items.filter((item) => item.targetType === "company").map((item) => [String(item.target), item.target])).values()];
+  const [jobTargets, companyTargets] = await Promise.all([
+    jobIds.length ? Job.find({ _id: { $in: jobIds } }).select("title location company status isBlocked postedBy").populate("company", "name slug").lean() : Promise.resolve([]),
+    companyIds.length ? Company.find({ _id: { $in: companyIds } }).select("name slug website isVerified isBlocked owner").lean() : Promise.resolve([]),
+  ]);
+  const targets = new Map<string, JobSignalTarget | CompanySignalTarget>([
+    ...jobTargets.map((target) => [String(target._id), target as unknown as JobSignalTarget] as const),
+    ...companyTargets.map((target) => [String(target._id), target as unknown as CompanySignalTarget] as const),
+  ]);
+  const signalCache = new Map<string, Promise<string[]>>();
   const reports = await Promise.all(items.map(async (item) => {
-    const target = item.targetType === "job"
-      ? await Job.findById(item.target).select("title location company status isBlocked").populate("company", "name slug").lean()
-      : await Company.findById(item.target).select("name slug website isVerified isBlocked").lean();
-    const signals = target ? await targetSignals(item.targetType, new Types.ObjectId(String(item.target))) : ["Reported item has since been removed."];
-    return { ...item, target, reviewSignals: signals };
+    const target = targets.get(String(item.target)) ?? null;
+    const key = `${item.targetType}:${String(item.target)}`;
+    let pendingSignals = signalCache.get(key);
+    if (!pendingSignals) {
+      pendingSignals = target ? targetSignals(item.targetType, new Types.ObjectId(String(item.target)), target) : Promise.resolve(["Reported item has since been removed."]);
+      signalCache.set(key, pendingSignals);
+    }
+    const signals = await pendingSignals;
+    const publicTarget = target && item.targetType === "job"
+      ? { _id: target._id, title: (target as JobSignalTarget).title, location: (target as JobSignalTarget).location, company: (target as JobSignalTarget & { status?: string; isBlocked?: boolean }).company, status: (target as JobSignalTarget & { status?: string }).status, isBlocked: (target as JobSignalTarget & { isBlocked?: boolean }).isBlocked }
+      : target && item.targetType === "company"
+        ? { _id: target._id, name: (target as CompanySignalTarget & { slug?: string; isVerified?: boolean; isBlocked?: boolean }).name, slug: (target as CompanySignalTarget & { slug?: string }).slug, website: (target as CompanySignalTarget).website, isVerified: (target as CompanySignalTarget & { isVerified?: boolean }).isVerified, isBlocked: (target as CompanySignalTarget & { isBlocked?: boolean }).isBlocked }
+        : null;
+    return { ...item, target: publicTarget, reviewSignals: signals };
   }));
   res.json({ success: true, reports, pagination: { page: f.data.page, limit: f.data.limit, total, pages: Math.ceil(total / f.data.limit) } });
 });

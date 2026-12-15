@@ -210,7 +210,10 @@ class ApiTests(unittest.TestCase):
     def test_service_token_is_enforced_when_configured(self):
         with mock.patch.object(self.main, "SERVICE_TOKEN", "topsecret"):
             self.assertEqual(self.client.post("/ml/extract-skills", json={"text": "Python"}).status_code, 401)
-            self.assertEqual(self.client.post("/ml/extract-skills", json={"text": "Python"}, headers={"X-Service-Token": "wrong"}).status_code, 401)
+            wrong = self.client.post("/ml/extract-skills", json={"text": "Python"}, headers={"X-Service-Token": "wrong"})
+            self.assertEqual(wrong.status_code, 401)
+            self.assertNotIn("wrong", wrong.text)
+            self.assertNotIn("topsecret", wrong.text)
             self.assertEqual(self.client.post("/ml/extract-skills", json={"text": "Python"}, headers={"X-Service-Token": "topsecret"}).status_code, 200)
             self.assertEqual(self.client.get("/ml/health").status_code, 200)  # health stays open for uptime checks
 

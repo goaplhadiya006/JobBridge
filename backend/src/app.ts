@@ -9,6 +9,9 @@ import { env, isProd } from "./config/env";
 import { connectDB } from "./config/db";
 import routes from "./routes";
 import { errorHandler, notFound } from "./middleware/errorHandler";
+import { logSlowRequest } from "./services/performanceDiagnostics";
+import { requestRoute, setRequestSample } from "./services/performanceDiagnostics";
+import { performance } from "node:perf_hooks";
 
 export function createApp() {
   const app = express();
@@ -26,6 +29,18 @@ export function createApp() {
     origin: (origin, cb) => cb(null, !origin || allowedOrigins.includes(origin) || (!isProd && isLocalOrigin(origin))),
     credentials: true,
   }));
+
+  app.use("/api", (req, res, next) => {
+    const started = performance.now();
+    const sampled = Math.random() < env.PERF_SAMPLE_RATE;
+    setRequestSample(req, sampled);
+    res.once("finish", () => {
+      const rawBytes = res.getHeader("content-length");
+      const responseBytes = typeof rawBytes === "number" ? rawBytes : typeof rawBytes === "string" ? Number(rawBytes) : undefined;
+      logSlowRequest({ method: req.method, route: requestRoute(req), status: res.statusCode, durationMs: Math.round(performance.now() - started), sampled, ...(Number.isFinite(responseBytes) ? { responseBytes } : {}) });
+    });
+    next();
+  });
 
   // Connect to MongoDB after CORS so database errors remain readable by the frontend.
   app.use("/api", async (req, res, next) => {

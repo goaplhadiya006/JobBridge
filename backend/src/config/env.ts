@@ -50,6 +50,7 @@ const schema = z.object({
   SMTP_FROM: z.preprocess(emptyToUndefined, z.string().optional()),
 
   RATE_LIMIT_MAX: z.preprocess(emptyToUndefined, z.coerce.number().int().min(50).max(100000).default(600)),
+  PERF_SAMPLE_RATE: z.preprocess(emptyToUndefined, z.coerce.number().min(0).max(1).default(0.05)),
   TRUST_PROXY: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).max(5).default(0)),
   JOB_ALERTS_CRON_SECRET: z.preprocess(emptyToUndefined, z.string().min(32).optional()),
 }).superRefine((config, ctx) => {
@@ -61,6 +62,28 @@ const schema = z.object({
       path: ["CLIENT_URL"],
       message: "CLIENT_URL must contain at least one frontend origin.",
     });
+  }
+
+  if (config.NODE_ENV === "production") {
+    if (!config.ML_SERVICE_TOKEN?.trim()) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["ML_SERVICE_TOKEN"],
+        message: "ML_SERVICE_TOKEN is required in production.",
+      });
+    }
+
+    try {
+      if (new URL(config.ML_SERVICE_URL).protocol !== "https:") {
+        ctx.addIssue({
+          code: "custom",
+          path: ["ML_SERVICE_URL"],
+          message: "ML_SERVICE_URL must use HTTPS in production.",
+        });
+      }
+    } catch {
+      // The z.string().url() validator reports malformed URLs without exposing the supplied value.
+    }
   }
 
   for (const origin of origins) {
@@ -173,7 +196,10 @@ const schema = z.object({
   }
 });
 
-const parsed = schema.safeParse(process.env);
+export const validateEnvironment = (input: NodeJS.ProcessEnv | Record<string, string | undefined>) =>
+  schema.safeParse(input);
+
+const parsed = validateEnvironment(process.env);
 
 if (!parsed.success) {
   const problems = parsed.error.issues

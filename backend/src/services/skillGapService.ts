@@ -36,8 +36,13 @@ export const briefJob = (j: HydratedDocument<IJob>, matchScore?: number): GapJob
  * Throws 503 "AI service temporarily unavailable." when the ML service can't answer; 400 NO_CANDIDATE_DATA only for the default target,
  * which needs something to rank (a beginner can still ask what a given job or category needs).
  */
-export async function analyseSkillGap(user: HydratedDocument<IUser>, target: { jobId?: string; category?: string }, resumeId?: string): Promise<GapAnalysis> {
-  const { resume, analysis } = await loadCandidateResume(user, resumeId);
+export async function analyseSkillGap(
+  user: HydratedDocument<IUser>,
+  target: { jobId?: string; category?: string },
+  resumeId?: string,
+  candidateData?: Awaited<ReturnType<typeof loadCandidateResume>>,
+): Promise<GapAnalysis> {
+  const { resume, analysis } = candidateData ?? await loadCandidateResume(user, resumeId);
   const basis = { resume: resume ? { id: String(resume._id), name: resume.originalName } : null, resumeAnalyzed: Boolean(analysis), notes: dataGaps(user, analysis, Boolean(resume)) };
 
   let kind: GapTargetKind;

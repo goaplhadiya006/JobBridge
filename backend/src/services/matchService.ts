@@ -1,6 +1,7 @@
 import type { HydratedDocument, Types } from "mongoose";
 import { IJob } from "../models/Job";
 import { Resume } from "../models/Resume";
+import type { IResume } from "../models/Resume";
 import { ResumeAnalysis } from "../models/ResumeAnalysis";
 import type { IUser } from "../models/User";
 import { ApiError } from "../utils/ApiError";
@@ -32,9 +33,10 @@ export async function loadCandidateResume(user: HydratedDocument<IUser>, resumeI
 export async function matchCandidateToJob(
   user: HydratedDocument<IUser>,
   job: Pick<IJob, "title" | "description" | "requirements" | "skills" | "type" | "location" | "isRemote" | "experienceLevel" | "minExperienceYears" | "educationLevel">,
-  resumeId?: Types.ObjectId | string
+  resumeId?: Types.ObjectId | string,
+  loadedResume?: HydratedDocument<IResume> | null
 ): Promise<{ match: JobMatch; basis: MatchBasis }> {
-  const { payload, basis, analysis } = await prepareCandidateMatch(user, job, resumeId);
+  const { payload, basis, analysis } = await prepareCandidateMatch(user, job, resumeId, loadedResume);
 
   if (!hasCandidateData(user, analysis)) {
     throw ApiError.badRequest("Add skills to your profile or upload a resume to see how well you match.", { code: "NO_CANDIDATE_DATA" });
@@ -47,9 +49,12 @@ export async function matchCandidateToJob(
 export async function prepareCandidateMatch(
   user: HydratedDocument<IUser>,
   job: Pick<IJob, "title" | "description" | "requirements" | "skills" | "type" | "location" | "isRemote" | "experienceLevel" | "minExperienceYears" | "educationLevel">,
-  resumeId?: Types.ObjectId | string
+  resumeId?: Types.ObjectId | string,
+  loadedResume?: HydratedDocument<IResume> | null
 ) {
-  const { resume, analysis } = await loadCandidateResume(user, resumeId);
+  const { resume, analysis } = loadedResume === undefined
+    ? await loadCandidateResume(user, resumeId)
+    : { resume: loadedResume, analysis: loadedResume ? await ResumeAnalysis.findOne({ resume: loadedResume._id, user: user._id }).lean() : null };
   const payload = buildMatchPayload(user, analysis, job);
   const basis: MatchBasis = {
     resume: resume ? { id: String(resume._id), name: resume.originalName } : null,

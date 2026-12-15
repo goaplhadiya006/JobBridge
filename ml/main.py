@@ -8,6 +8,7 @@ Stateless by design: uploaded PDFs and extracted text live only in memory for th
 import hmac
 import json
 import logging
+import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -54,17 +55,43 @@ def get_skill_gap() -> SkillGapAnalyzer:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    startup_started = time.perf_counter()
     extractor, _, classifier = get_services()  # load once at startup so a broken skills file fails fast; never per request
     matcher = get_matcher()
     gap = get_skill_gap()  # validates skill_gap_config.json and skill_paths.json at start
     log.info("Skill gap engine ready: %d prerequisite rules", len(gap.prereqs))
     log.info("ML service ready: %d skills loaded, resume classifier %s, job matcher %s", len(extractor.skills),
              "loaded" if classifier.available else f"unavailable ({classifier.reason})", "loaded" if matcher.available else f"unavailable ({matcher.reason})")
+    log.info("ML warm startup completed in %.1f ms", (time.perf_counter() - startup_started) * 1000)
     yield
 
 
 app = FastAPI(title="JobBridge ML Service", version=SERVICE_VERSION, lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def log_slow_ml_requests(request: Request, call_next):
+    """Record only slow/failing route metadata; never include request content or query values."""
+    started = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        duration_ms = (time.perf_counter() - started) * 1000
+        route = request.scope.get("route")
+        route_template = getattr(route, "path", "<unmatched>")
+        log.warning(json.dumps({"event": "performance.ml.request", "method": request.method, "route": route_template,
+                                "status": 500, "duration_ms": round(duration_ms, 1), "failed": True}))
+        raise
+
+    duration_ms = (time.perf_counter() - started) * 1000
+    if duration_ms >= 500 or response.status_code >= 500:
+        route = request.scope.get("route")
+        route_template = getattr(route, "path", "<unmatched>")
+        log.warning(json.dumps({"event": "performance.ml.request", "method": request.method, "route": route_template,
+                                "status": response.status_code, "duration_ms": round(duration_ms, 1),
+                                "failed": response.status_code >= 500}))
+    return response
 
 
 @app.exception_handler(PdfReadError)

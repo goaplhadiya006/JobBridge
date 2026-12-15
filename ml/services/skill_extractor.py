@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Iterable
 
@@ -47,7 +48,8 @@ def _alt(terms: Iterable[str], flags: int) -> re.Pattern[str] | None:
     parts = []
     for t in terms:
         before = _BEFORE_ALNUM if t[0].isalnum() else _BEFORE_SYMBOL
-        parts.append(f"{before}{re.escape(t).replace(r'\ ', r'\s+')}{_AFTER}")
+        escaped = re.escape(t).replace(r"\ ", r"\s+")
+        parts.append(f"{before}{escaped}{_AFTER}")
     return re.compile("|".join(parts), flags)
 
 
@@ -84,7 +86,9 @@ def _load_file(path: Path) -> list[SkillDef]:
     return [_skill_from_dict(s) for s in data.get("skills", [])]
 
 
-_CTX_CACHE: dict[str, re.Pattern[str]] = {}
+@lru_cache(maxsize=512)
+def _context_pattern(key: str) -> re.Pattern[str]:
+    return _alt(key.split("\x00"), re.IGNORECASE) or re.compile("$^")
 
 
 def _has_context(text: str, words: list[str]) -> bool:
@@ -92,11 +96,7 @@ def _has_context(text: str, words: list[str]) -> bool:
     if not words:
         return False
     key = "\x00".join(words)
-    pat = _CTX_CACHE.get(key)
-    if pat is None:
-        pat = _alt(words, re.IGNORECASE) or re.compile("$^")
-        _CTX_CACHE[key] = pat
-    return pat.search(text) is not None
+    return _context_pattern(key).search(text) is not None
 
 
 class SkillExtractor:
@@ -113,6 +113,7 @@ class SkillExtractor:
             else:
                 merged[key] = s
         self._skills = list(merged.values())
+        self._by_name = {skill.name.lower(): skill for skill in self._skills}
         self._compiled = [_compile(s) for s in self._skills]
 
     @classmethod
@@ -139,7 +140,8 @@ class SkillExtractor:
             merged_extra = [e for e in extras if e.name.lower() in known]
             compiled = list(compiled) + [_compile(e) for e in fresh]
             for e in merged_extra:
-                compiled.append(_compile(SkillDef(e.name, next(c.skill.category for c in self._compiled if c.skill.name.lower() == e.name.lower()), e.aliases, e.weak_aliases, e.exact_aliases, e.context, match_name=False)))
+                category = self._by_name[e.name.lower()].category
+                compiled.append(_compile(SkillDef(e.name, category, e.aliases, e.weak_aliases, e.exact_aliases, e.context, match_name=False)))
 
         found: dict[str, dict] = {}
         for c in compiled:

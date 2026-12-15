@@ -153,14 +153,16 @@ describe("when the ML service misbehaves", () => {
   });
 
   it("maps ML 5xx and credential errors to the same friendly 503", async () => {
-    const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    for (const status of [500, 502, 401]) {
-      fetchMock.mockImplementationOnce(async () => json({ detail: "boom" }, status));
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    for (const status of [500, 502, 401, 403]) {
+      fetchMock.mockImplementationOnce(async () => json({ detail: status === 401 || status === 403 ? env.ML_SERVICE_TOKEN : "boom" }, status));
       const res = await analyze();
       expect(res.status).toBe(503);
       expect(res.body.message).toBe("AI service temporarily unavailable.");
+      expect(JSON.stringify(res.body)).not.toContain(env.ML_SERVICE_TOKEN);
     }
-    quiet.mockRestore();
+    expect(JSON.stringify(errors.mock.calls)).not.toContain(env.ML_SERVICE_TOKEN);
+    errors.mockRestore();
   });
 
   it("passes on readable 4xx messages about the file itself", async () => {

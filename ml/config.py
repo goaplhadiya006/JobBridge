@@ -30,6 +30,15 @@ if not MODEL_PATH.is_absolute():
 ALLOWED_ORIGINS = [o.strip() for o in (os.environ.get("ALLOWED_ORIGINS") or "http://localhost:5000").split(",") if o.strip()]
 # Shared secret between the Node API and this service. When set, every /ml/* call except /ml/health must send it.
 SERVICE_TOKEN = os.environ.get("ML_SERVICE_TOKEN") or ""
+
+
+def validate_security_config(node_env: str | None, vercel_env: str | None, service_token: str | None) -> None:
+    """Fail closed in production deployments while keeping local/test setups token-optional."""
+    if (node_env == "production" or vercel_env == "production") and not (service_token or "").strip():
+        raise RuntimeError("ML_SERVICE_TOKEN is required in production.")
+
+
+validate_security_config(os.environ.get("NODE_ENV"), os.environ.get("VERCEL_ENV"), SERVICE_TOKEN)
 MAX_PDF_MB = _float("MAX_PDF_MB", 10)
 MAX_PDF_PAGES = 15
 MAX_TEXT_CHARS = 100_000

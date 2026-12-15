@@ -87,6 +87,10 @@ describe("company verification and suspicious reporting", () => {
     expect(companyReport.status).toBe(201);
     const queue = await request(app).get("/api/admin/moderation/reports?status=pending&targetType=job").set(auth(admin));
     expect(queue.status).toBe(200); expect(queue.body.reports).toHaveLength(1); expect(queue.body.reports[0].reviewSignals).toEqual([]);
+    const fullQueue = await request(app).get("/api/admin/moderation/reports?status=pending").set(auth(admin));
+    expect(fullQueue.body.reports).toHaveLength(2);
+    expect(fullQueue.body.reports.find((row: { targetType: string }) => row.targetType === "job").target).not.toHaveProperty("postedBy");
+    expect(fullQueue.body.reports.find((row: { targetType: string }) => row.targetType === "company").target).not.toHaveProperty("owner");
     const id = report._id;
     expect((await request(app).patch(`/api/admin/moderation/reports/${id}`).set(auth(candidate)).send({ status: "in_review" })).status).toBe(403);
     expect((await request(app).patch(`/api/admin/moderation/reports/${id}`).set(auth(admin)).send({ status: "in_review", note: "Checking the employer details" })).status).toBe(200);

@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Bell, Bookmark, BriefcaseBusiness, CalendarDays, CheckCircle2, Circle, Clock3, FileText, Search, Sparkles, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
-import CareerAssistant, { CareerGuidanceForm } from "@/components/CareerAssistant";
 import { useAuth } from "@/contexts/AuthContext";
 import { myApplicationSummaryRequest, myInterviewsRequest, notificationsRequest, savedJobsRequest, type InterviewSchedule, type MyApplicationSummary } from "@/services/applicationService";
 import { recommendationsRequest, type RecommendationOutcome } from "@/services/recommendationService";
@@ -18,6 +17,9 @@ type DashboardData = {
   failures: string[];
 };
 const emptyData: DashboardData = { applications: null, interviews: [], savedJobs: [], notifications: [], recommendations: null, failures: [] };
+
+const CareerAssistant = lazy(() => import("@/components/CareerAssistant"));
+const CareerGuidanceForm = lazy(() => import("@/components/CareerAssistant").then((module) => ({ default: module.CareerGuidanceForm })));
 
 const statusRows = [
   { key: "applied", label: "Applied", color: "#0e7c86" },
@@ -49,14 +51,17 @@ export default function DashboardHome() {
   const { user } = useAuth();
   const [data, setData] = useState(emptyData);
   const [loading, setLoading] = useState(true);
+  const [careerToolsReady, setCareerToolsReady] = useState(false);
+  const careerToolsRef = useRef<HTMLDivElement>(null);
   const { checks, percent } = useMemo(() => user ? profileCompleteness(user) : { checks: [], percent: 0 }, [user]);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    Promise.allSettled([
-      myApplicationSummaryRequest(), myInterviewsRequest(), savedJobsRequest(), notificationsRequest(1), recommendationsRequest({ limit: 3 }),
-    ]).then((results) => {
+    const coreRequests = Promise.allSettled([
+      myApplicationSummaryRequest(), myInterviewsRequest(), savedJobsRequest(), notificationsRequest(1),
+    ]);
+    void coreRequests.then((results) => {
       if (!active) return;
       const failures: string[] = [];
       const value = <T,>(index: number, label: string, fallback: T): T => {
@@ -65,21 +70,50 @@ export default function DashboardHome() {
         failures.push(label);
         return fallback;
       };
-      const recommendationResult = results[4];
       if (results[3].status === "fulfilled") {
         window.dispatchEvent(new CustomEvent<number>("notifications:count", { detail: results[3].value.unreadCount }));
       }
-      setData({
+      setData((current) => ({
+        ...current,
         applications: value(0, "applications", null),
         interviews: value(1, "interviews", []),
         savedJobs: value(2, "saved jobs", []),
         notifications: results[3].status === "fulfilled" ? results[3].value.notifications : (failures.push("notifications"), []),
-        recommendations: recommendationResult.status === "fulfilled" ? recommendationResult.value : (failures.push("recommendations"), null),
-        failures,
-      });
+        failures: [...new Set([...failures, ...current.failures.filter((failure) => failure === "recommendations")])],
+      }));
       setLoading(false);
     });
+    void recommendationsRequest({ limit: 3 }).then((recommendations) => {
+      if (!active) return;
+      setData((current) => ({
+        ...current,
+        recommendations,
+        failures: current.failures.filter((failure) => failure !== "recommendations"),
+      }));
+    }).catch(() => {
+      if (!active) return;
+      setData((current) => ({
+        ...current,
+        failures: [...new Set([...current.failures, "recommendations"])],
+      }));
+    });
     return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const target = careerToolsRef.current;
+    if (!target || !("IntersectionObserver" in window)) {
+      setCareerToolsReady(true);
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setCareerToolsReady(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "300px 0px" });
+    observer.observe(target);
+    return () => observer.disconnect();
   }, []);
 
   if (!user) return null;
@@ -168,18 +202,36 @@ export default function DashboardHome() {
         <div className="overview-job-grid">{recommendations.slice(0, 3).map((item) => <article key={item.job._id} className="overview-job-card"><div className="overview-job-card__mark">{item.job.company.name.slice(0, 1).toUpperCase()}</div><div className="overview-job-card__body"><Link to={`/jobs/${item.job._id}`}><strong>{item.job.title}</strong></Link><span>{item.job.company.name} <i>·</i> {item.job.location}</span><small>{typeLabel(item.job.type)} <i>·</i> {item.job.isRemote ? "Remote" : item.job.workplaceType || "On-site"}</small></div><b>{item.matchScore}%<small> match</small></b></article>)}</div>
       </section>}
 
-      <div className="overview-lower-grid">
-        <CareerAssistant />
-        <div className="overview-career-aside">
-          <CareerGuidanceForm />
-          <section className="overview-panel overview-profile-checklist" aria-labelledby="profile-checklist-title">
+      <div ref={careerToolsRef} className="overview-lower-grid">
+        {careerToolsReady ? <>
+          <Suspense fallback={<div role="status" className="overview-panel min-h-96 animate-pulse" aria-label="Loading career assistant" />}>
+            <CareerAssistant />
+          </Suspense>
+          <div className="overview-career-aside">
+            <Suspense fallback={<div role="status" className="overview-panel min-h-80 animate-pulse" aria-label="Loading career guidance form" />}>
+            <CareerGuidanceForm />
+            </Suspense>
+            <ProfileChecklist checks={checks} percent={percent} />
+          </div>
+        </> : <>
+          <div className="overview-panel min-h-96" aria-hidden="true" />
+          <div className="overview-career-aside">
+            <div className="overview-panel min-h-80" aria-hidden="true" />
+            <ProfileChecklist checks={checks} percent={percent} />
+          </div>
+        </>}
+      </div>
+    </div>
+  );
+}
+
+function ProfileChecklist({ checks, percent }: { checks: ReturnType<typeof profileCompleteness>["checks"]; percent: number }) {
+  return (
+    <section className="overview-panel overview-profile-checklist" aria-labelledby="profile-checklist-title">
           <div className="overview-panel__heading"><div><p className="overview-eyebrow">A stronger profile gets noticed</p><h2 id="profile-checklist-title">Your next steps</h2></div><span>{percent}% complete</span></div>
           <div className="overview-checklist-meter" role="progressbar" aria-label="Profile completeness" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${percent}%` }} /></div>
           <ul>{checks.slice(0, 4).map((check) => <li key={check.label}>{check.done ? <CheckCircle2 size={16} aria-hidden /> : <Circle size={16} aria-hidden />}<span>{check.label}</span>{!check.done && <Link to="/dashboard/profile">Add <ArrowRight size={12} aria-hidden /></Link>}</li>)}</ul>
           <Link className="overview-panel-link" to="/dashboard/profile">Review your profile <ArrowRight size={14} aria-hidden /></Link>
-          </section>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BriefcaseBusiness, Building2, CircleAlert, FileText, Sparkles } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -24,12 +24,16 @@ export default function RecruiterDashboard() {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  const count = (s: Job["status"]) => jobs.filter((j) => j.status === s).length;
+  const jobSummary = useMemo(() => jobs.reduce((summary, job) => {
+    summary[job.status] += 1;
+    if (job.type === "internship") summary.internships += 1;
+    return summary;
+  }, { published: 0, draft: 0, closed: 0, internships: 0 }), [jobs]);
   const stats = [
-    { label: "Published roles", value: count("published"), icon: BriefcaseBusiness, tone: "teal" },
-    { label: "Drafts", value: count("draft"), icon: FileText, tone: "blue" },
-    { label: "Closed roles", value: count("closed"), icon: CircleAlert, tone: "slate" },
-    { label: "Internships", value: jobs.filter((j) => j.type === "internship").length, icon: Sparkles, tone: "amber" },
+    { label: "Published roles", value: jobSummary.published, icon: BriefcaseBusiness, tone: "teal" },
+    { label: "Drafts", value: jobSummary.draft, icon: FileText, tone: "blue" },
+    { label: "Closed roles", value: jobSummary.closed, icon: CircleAlert, tone: "slate" },
+    { label: "Internships", value: jobSummary.internships, icon: Sparkles, tone: "amber" },
   ];
 
   return (

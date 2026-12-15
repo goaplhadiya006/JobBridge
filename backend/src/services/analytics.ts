@@ -1,4 +1,4 @@
-import type { Model } from "mongoose";
+import { Types, type Model } from "mongoose";
 import { AIRecommendation } from "../models/AIRecommendation";
 import { Application } from "../models/Application";
 import { Company } from "../models/Company";
@@ -160,13 +160,12 @@ export async function skillStats(limit = 15) {
 
 /** Jobs that appear most often in stored recommendation lists, with their average match, most recommended first. */
 async function topRecommended(limit: number) {
-  const lists = await AIRecommendation.find({}).select({ items: 1, _id: 0 }).lean<{ items?: { job: unknown; matchScore?: number }[] }[]>();
-  const acc = new Map<string, { _id: unknown; n: number; sum: number; scored: number }>();
-  for (const l of lists) for (const it of l.items ?? []) {
-    const key = String(it.job); const e = acc.get(key) ?? { _id: it.job, n: 0, sum: 0, scored: 0 };
-    e.n += 1; if (typeof it.matchScore === "number") { e.sum += it.matchScore; e.scored += 1; } acc.set(key, e);
-  }
-  return [...acc.values()].map((e) => ({ _id: e._id, n: e.n, avg: e.scored ? e.sum / e.scored : 0 })).sort((a, b) => b.n - a.n || b.avg - a.avg).slice(0, limit);
+  return AIRecommendation.aggregate<{ _id: Types.ObjectId; n: number; avg: number }>([
+    { $unwind: "$items" },
+    { $group: { _id: "$items.job", n: { $sum: 1 }, avg: { $avg: "$items.matchScore" } } },
+    { $sort: { n: -1, avg: -1, _id: 1 } },
+    { $limit: limit },
+  ]);
 }
 
 /** AI/ML analytics: every number comes from stored results of the ML service (resume analyses, application match scores, recommendation lists). */

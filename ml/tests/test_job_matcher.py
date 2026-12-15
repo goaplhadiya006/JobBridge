@@ -2,6 +2,7 @@
 import json
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import config
@@ -278,6 +279,25 @@ class RecommendTests(unittest.TestCase):
         for key in ("job_id", "rank", "match_score", "verdict", "matching_skills", "missing_skills", "missing_skill_details", "components", "reasons"):
             self.assertIn(key, item)
         json.dumps(a)
+
+    def test_batched_similarity_matches_individual_match_outputs(self):
+        candidate = {"resume_text": STRONG, "user_skills": ["Python", "MongoDB"], "user_categories": [{"label": "Python Developer", "probability": 0.8}]}
+        weights = {**self.m.cfg["weights"], **self.m.cfg["recommend_weights"]}
+        expected = {
+            job["id"]: self.m.match(**candidate, **{k: v for k, v in job.items() if k != "id"}, weights=weights)
+            for job in self.jobs
+        }
+        actual = {item["job_id"]: item for item in self.m.recommend(candidate, self.jobs, top_k=len(self.jobs))["recommendations"]}
+        for job_id, result in expected.items():
+            self.assertEqual(actual[job_id]["text_similarity"], result["text_similarity"])
+            self.assertEqual(actual[job_id]["match_score"], result["match_score"])
+            self.assertEqual(actual[job_id]["matching_skills"], result["matching_skills"])
+
+    def test_concurrent_recommendations_do_not_share_or_mutate_results(self):
+        candidate = {"resume_text": STRONG, "user_skills": ["Python", "MongoDB"]}
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            outputs = list(pool.map(lambda _: self.m.recommend(candidate, self.jobs, top_k=3), range(4)))
+        self.assertTrue(all(output == outputs[0] for output in outputs[1:]))
 
     def test_unavailable_matcher_raises(self):
         with tempfile.TemporaryDirectory() as d:

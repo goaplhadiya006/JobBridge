@@ -44,7 +44,7 @@ export const careerAssistant = asyncHandler(async (req, res) => {
   let notes: string[] = [];
 
   try {
-    const r = await analyseSkillGap(user, {});
+    const r = await analyseSkillGap(user, {}, undefined, { resume, analysis });
     notes = r.basis.notes;
     if (r.jobs.length && r.ranked?.length) {
       const top = r.ranked[0];

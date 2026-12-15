@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { env } from "../config/env";
 import { ApiError } from "../utils/ApiError";
+import { logSlowDependency } from "./performanceDiagnostics";
+import { performance } from "node:perf_hooks";
 import type { MlMatchPayload, MlRecommendPayload } from "../utils/candidateProfile";
 
 /** Shown to users whenever the Python service can't be used. The rest of the portal keeps working. */
@@ -122,9 +124,12 @@ async function errorDetail(res: Response): Promise<string | undefined> {
  */
 async function call(path: string, init: RequestInit, timeoutMs = env.ML_TIMEOUT_MS): Promise<unknown> {
   let res: Response;
+  const started = performance.now();
   try {
     res = await fetch(`${env.ML_SERVICE_URL}${path}`, { ...init, headers: { ...headers(), ...(init.headers as Record<string, string> | undefined) }, signal: AbortSignal.timeout(timeoutMs) });
+    logSlowDependency({ dependency: "ml", operation: path, durationMs: Math.round(performance.now() - started), status: res.status, failed: !res.ok });
   } catch (err) {
+    logSlowDependency({ dependency: "ml", operation: path, durationMs: Math.round(performance.now() - started), failed: true });
     console.error(`ML service unreachable (${path}):`, err instanceof Error ? err.message : err);
     throw new ApiError(503, AI_UNAVAILABLE);
   }
@@ -143,12 +148,15 @@ async function call(path: string, init: RequestInit, timeoutMs = env.ML_TIMEOUT_
 }
 
 export async function checkHealth(): Promise<MlHealth> {
+  const started = performance.now();
   try {
     const res = await fetch(`${env.ML_SERVICE_URL}/ml/health`, { signal: AbortSignal.timeout(2500) });
+    logSlowDependency({ dependency: "ml", operation: "/ml/health", durationMs: Math.round(performance.now() - started), status: res.status, failed: !res.ok });
     if (!res.ok) return { status: "down", detail: `ML service responded ${res.status}` };
     const body = (await res.json().catch(() => ({}))) as { version?: string; skills_loaded?: number; models?: Record<string, unknown> };
     return { status: "up", version: body.version, skillsLoaded: body.skills_loaded, models: Object.keys(body.models ?? {}) };
   } catch {
+    logSlowDependency({ dependency: "ml", operation: "/ml/health", durationMs: Math.round(performance.now() - started), failed: true });
     return { status: "down", detail: AI_UNAVAILABLE };
   }
 }

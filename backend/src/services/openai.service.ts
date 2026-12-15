@@ -7,6 +7,8 @@ import type { CareerGuidanceRequest } from "../validators/careerAssistant.valida
 import type { CreateMockInterviewRequest } from "../validators/mockInterview.validators";
 import { env } from "../config/env";
 import { ApiError } from "../utils/ApiError";
+import { logSlowDependency } from "./performanceDiagnostics";
+import { performance } from "node:perf_hooks";
 
 const guidanceSchema = z.object({
   summary: z.string().min(1).max(1600),
@@ -125,7 +127,18 @@ function parseStructuredResponse<T>(content: string | null, schema: z.ZodType<T>
 function openAiClient(feature: string): OpenAI {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) throw new ApiError(503, `${feature} is not configured yet.`, { code: "OPENAI_NOT_CONFIGURED" });
-  return new OpenAI({ apiKey, timeout: 25_000, maxRetries: 0 });
+  const timedFetch: typeof fetch = async (input, init) => {
+    const started = performance.now();
+    try {
+      const response = await fetch(input, init);
+      logSlowDependency({ dependency: "openai", operation: "chat.completions", durationMs: Math.round(performance.now() - started), status: response.status, failed: !response.ok });
+      return response;
+    } catch (error) {
+      logSlowDependency({ dependency: "openai", operation: "chat.completions", durationMs: Math.round(performance.now() - started), failed: true });
+      throw error;
+    }
+  };
+  return new OpenAI({ apiKey, timeout: 25_000, maxRetries: 0, fetch: timedFetch });
 }
 
 /** Rewrites only the explicitly selected text. No profile, contact data, or stored resume is sent or changed. */

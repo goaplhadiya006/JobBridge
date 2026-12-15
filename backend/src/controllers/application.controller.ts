@@ -40,15 +40,15 @@ export const apply = asyncHandler(async (req, res) => {
 
   // Attach the chosen resume (must belong to the applicant) or fall back to their primary one. Applying without a resume is allowed.
   const resume = resumeId
-    ? await Resume.findOne({ _id: resumeId, user: user._id }).select("_id")
-    : await Resume.findOne({ user: user._id, isPrimary: true }).select("_id");
+    ? await Resume.findOne({ _id: resumeId, user: user._id }).select("_id originalName")
+    : await Resume.findOne({ user: user._id, isPrimary: true }).select("_id originalName");
   if (resumeId && !resume) throw ApiError.notFound("The selected resume was not found.");
 
   // Ask the ML service how well this candidate fits. Applying must never fail because of it: if the service is down, slow or the
   // candidate has nothing to score yet, the application is saved without a score (the recruiter can re-score it later).
   let matchFields: ReturnType<typeof applicationMatchFields> | undefined;
   try {
-    const { match, basis } = await matchCandidateToJob(user, job, resume?._id);
+    const { match, basis } = await matchCandidateToJob(user, job, resume?._id, resume);
     matchFields = applicationMatchFields(match, basis);
   } catch (err) {
     if (!(err instanceof ApiError)) console.error("Match scoring failed while applying:", err instanceof Error ? err.message : err);

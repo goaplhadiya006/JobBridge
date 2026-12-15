@@ -160,7 +160,27 @@ class JobMatcher:
         x = self._vec.transform([a, b])
         if x[0].nnz == 0 or x[1].nnz == 0:
             return 0.0
+        # The shipped TfidfVectorizer uses norm="l2", so transformed rows
+        # are already unit length and their sparse dot product is cosine.
+        if getattr(self._vec, "norm", None) == "l2":
+            return float(max(0.0, min(1.0, x[0].multiply(x[1]).sum())))
         return float(max(0.0, min(1.0, cosine_similarity(x[0], x[1])[0, 0])))
+
+    def _cosine_many(self, candidate_doc: str, job_docs: list[str]) -> list[float]:
+        """Transform a recommendation batch once and compare each job to one candidate."""
+        if not job_docs:
+            return []
+        rows = self._vec.transform([candidate_doc, *job_docs])
+        candidate = rows[0]
+        if candidate.nnz == 0:
+            return [0.0] * len(job_docs)
+        jobs = rows[1:]
+        if getattr(self._vec, "norm", None) == "l2":
+            scores = jobs @ candidate.T
+            values = scores.toarray().ravel()
+        else:
+            values = cosine_similarity(candidate, jobs).ravel()
+        return [float(max(0.0, min(1.0, value))) for value in values]
 
     # ----------------------------------------------------------------- the match
     def match(
@@ -186,6 +206,7 @@ class JobMatcher:
         job_category: str | None = None,
         user_categories: Iterable[dict] = (),
         weights: dict[str, float] | None = None,
+        _text_similarity: float | None = None,
     ) -> dict:
         if not self.available:
             raise RuntimeError(self.reason)
@@ -206,7 +227,10 @@ class JobMatcher:
         skill_score = 100.0 * sum(w for k, w in job_skill_weight.items() if k in user) / total_w if total_w else None
 
         # ---- text
-        raw_sim = self._cosine(self._doc(resume_text, user.values()), self._doc(job_text, display.values())) if resume_text.strip() else 0.0
+        if resume_text.strip():
+            raw_sim = float(_text_similarity) if _text_similarity is not None else self._cosine(self._doc(resume_text, user.values()), self._doc(job_text, display.values()))
+        else:
+            raw_sim = 0.0
         text_score = 100.0 * min(1.0, raw_sim / float(cfg["text_similarity_full_score"]))
 
         # ---- experience
@@ -289,9 +313,35 @@ class JobMatcher:
         if not self.available:
             raise RuntimeError(self.reason)
         weights = {**self.cfg["weights"], **self.cfg["recommend_weights"]}
+        resume_text = str(candidate.get("resume_text") or "")
+        has_resume_text = bool(resume_text.strip())
+        candidate_doc = self._doc(resume_text, candidate.get("user_skills", ())) if has_resume_text else ""
+        prepared_jobs: list[tuple[dict, float | None]] = []
+        job_docs: list[str] = []
+        for job in jobs:
+            if not has_resume_text:
+                prepared_jobs.append((job, None))
+                continue
+            title = str(job.get("job_title") or "")
+            description = str(job.get("job_description") or "")
+            requirements = str(job.get("job_requirements") or "")
+            job_text = "\n".join(part for part in (title, title, description, requirements) if part)
+            skill_text = "\n".join(part for part in (title, requirements, description) if part)
+            explicit = self._canonical_list(job.get("job_skills") or ())
+            inferred_all = [(name, mentions) for name, mentions in self._extract(skill_text) if name.lower() not in explicit]
+            inferred_all.sort(key=lambda item: (-item[1], item[0].lower()))
+            inferred = {name.lower(): name for name, _ in inferred_all[: int(self.cfg["max_inferred_skills"])]}
+            display = {**explicit, **inferred}
+            job_doc = self._doc(job_text, display.values())
+            job_docs.append(job_doc)
+            prepared_jobs.append((job, None))
+
+        if has_resume_text:
+            similarities = iter(self._cosine_many(candidate_doc, job_docs))
+            prepared_jobs = [(job, next(similarities)) for job, _ in prepared_jobs]
         scored = []
-        for order, j in enumerate(jobs):
-            r = self.match(**candidate, **{k: v for k, v in j.items() if k != "id"}, weights=weights)
+        for order, (j, text_similarity) in enumerate(prepared_jobs):
+            r = self.match(**candidate, **{k: v for k, v in j.items() if k != "id"}, weights=weights, _text_similarity=text_similarity)
             scored.append((r["match_score"], len(r["matching_skills"]), -order, j["id"], r))
         scored.sort(key=lambda t: (t[0], t[1], t[2]), reverse=True)  # best score, then more matching skills, then the earlier job in the input
         items = []

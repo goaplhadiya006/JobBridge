@@ -1,6 +1,6 @@
 import unittest
 
-from services.skill_extractor import SkillExtractor
+from services.skill_extractor import SkillExtractor, _context_pattern
 
 
 class SkillExtractorTests(unittest.TestCase):
@@ -64,6 +64,12 @@ class SkillExtractorTests(unittest.TestCase):
         g = SkillExtractor.group_by_category(self.x.extract("Python, MongoDB, Docker, Node.js"))
         self.assertIn("Python", g["Programming"])
         self.assertIn("MongoDB", g["Database"])
+
+    def test_context_pattern_cache_stays_bounded(self):
+        for i in range(600):
+            _context_pattern(f"context-{i}")
+        self.assertEqual(_context_pattern.cache_info().maxsize, 512)
+        self.assertLessEqual(_context_pattern.cache_info().currsize, 512)
 
 
 if __name__ == "__main__":
