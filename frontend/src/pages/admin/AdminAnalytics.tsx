@@ -40,7 +40,7 @@ export default function AdminAnalytics() {
   }
 
   return (
-    <AdminPageFrame>
+    <AdminPageFrame pageName="analytics">
       <div className="admin-analytics-header mb-6 rounded-2xl border border-line/80 bg-gradient-to-br from-white via-white to-bridge-tint/70 p-5 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-900 sm:p-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>

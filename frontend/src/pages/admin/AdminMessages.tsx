@@ -44,10 +44,10 @@ export default function AdminMessages() {
   }
 
   return (
-    <AdminPageFrame>
+    <AdminPageFrame pageName="messages">
       <PageHeader title="Messages" subtitle="Read and manage contact requests sent through the public JobBridge site." />
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+      <section className="admin-message-inbox overflow-hidden rounded-2xl border border-line bg-white shadow-sm" aria-label="Contact message inbox">
         <div className="flex gap-1 overflow-x-auto border-b border-line bg-[#F8FAFB] px-3 pt-3 sm:px-5">
           {TABS.map((tab) => {
             const Icon = tab.icon;

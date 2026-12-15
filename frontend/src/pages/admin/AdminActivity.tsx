@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AdminPageFrame, Badge, DataTable, ListShell, PageHeader, SearchBox, SelectFilter, shortDateTime } from "@/components/AdminBits";
+import { AdminFilterBar, AdminPageFrame, Badge, DataTable, ListShell, PageHeader, SearchBox, SelectFilter, shortDateTime } from "@/components/AdminBits";
 import { useAdminList, useDebounced } from "@/hooks/useAdminList";
 import { activityRequest } from "@/services/adminService";
 
@@ -14,12 +14,12 @@ export default function AdminActivity() {
   const actions = list.data?.actions ?? [];
 
   return (
-    <AdminPageFrame>
+    <AdminPageFrame pageName="activity">
       <PageHeader title="Activity log" subtitle="An append-only record of important events: sign-ins, listings, applications, moderation. No IP addresses, passwords or resume text are recorded." />
-      <div className="mb-4 flex flex-wrap gap-2">
+      <AdminFilterBar>
         <SearchBox value={q} onChange={setQ} label="Search activity" placeholder="Search the description" />
         <SelectFilter label="Action" value={action} onChange={setAction} options={[{ value: "", label: "All actions" }, ...actions.map((a) => ({ value: a, label: label(a) }))]} />
-      </div>
+      </AdminFilterBar>
       <ListShell state={list.state} error={list.error} count={list.items.length} onRetry={list.reload} empty="No activity matches these filters" pagination={list.pagination} onPage={list.setPage}>
         <DataTable caption="Activity log" head={["When", "Who", "Action", "What happened"]}>
           {list.items.map((e) => (

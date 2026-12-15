@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Download, Plus, Tags } from "lucide-react";
-import { AdminPageFrame, Badge, DataTable, ListShell, PageHeader, SearchBox, SelectFilter } from "@/components/AdminBits";
+import { AdminFilterBar, AdminPageFrame, Badge, DataTable, ListShell, PageHeader, SearchBox, SelectFilter } from "@/components/AdminBits";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import Field from "@/components/Field";
 import { useToast } from "@/contexts/ToastContext";
@@ -99,21 +99,21 @@ export default function AdminSkills() {
   }
 
   return (
-    <AdminPageFrame>
+    <AdminPageFrame pageName="skills">
       <PageHeader title="Skills" subtitle="The portal's skill catalogue. Analytics uses it to tell known skills from new ones.">
         <div className="flex gap-2">
           <button className="btn-ghost" onClick={exportFile}><Download className="h-4 w-4" aria-hidden /> Export for ML</button>
           <button className="btn-primary" onClick={() => setEditing(blank())}><Plus className="h-4 w-4" aria-hidden /> Add skill</button>
         </div>
       </PageHeader>
-      <div className="mb-4 flex flex-wrap gap-2">
+      <AdminFilterBar>
         <SearchBox value={q} onChange={setQ} label="Search skills" placeholder="Search by name or alias" />
         <SelectFilter label="Category" value={category} onChange={setCategory} options={[{ value: "", label: "All categories" }, ...categories.map((c) => ({ value: c.category, label: `${c.category} (${c.count})` }))]} />
         <SelectFilter label="Status" value={active} onChange={setActive} options={[{ value: "", label: "Active and inactive" }, { value: "true", label: "Active" }, { value: "false", label: "Inactive" }]} />
-      </div>
+      </AdminFilterBar>
       <ListShell state={list.state} error={list.error} count={list.items.length} onRetry={list.reload}
         empty={q || category || active ? "No skills match these filters" : "The catalogue is empty. Add a skill, or run npm run seed-skills in backend/ to load the ML service's list."} pagination={list.pagination} onPage={list.setPage}>
-        <DataTable caption="Skills" head={["Skill", "Category", "Aliases", "Status", ""]}>
+        <DataTable caption="Skills" head={["Skill", "Category", "Aliases", "Status", "Actions"]}>
           {list.items.map((s) => (
             <tr key={s._id}>
               <td className="px-4 py-3 font-semibold">{s.name}</td>

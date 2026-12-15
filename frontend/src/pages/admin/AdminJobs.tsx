@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AdminPageFrame, Badge, DataTable, ListShell, PageHeader, SearchBox, SelectFilter } from "@/components/AdminBits";
+import { AdminFilterBar, AdminPageFrame, Badge, DataTable, ListShell, PageHeader, SearchBox, SelectFilter } from "@/components/AdminBits";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { useToast } from "@/contexts/ToastContext";
 import { useAdminList, useDebounced } from "@/hooks/useAdminList";
@@ -31,16 +31,16 @@ export default function AdminJobs({ kind }: { kind: "jobs" | "internships" }) {
   }
 
   return (
-    <AdminPageFrame>
+    <AdminPageFrame pageName={kind}>
       <PageHeader title={kind === "jobs" ? "Jobs" : "Internships"} subtitle={`Moderate ${noun} listings. A blocked ${noun} is hidden from search and the recruiter can't republish it.`} />
-      <div className="mb-4 flex flex-wrap gap-2">
+      <AdminFilterBar>
         <SearchBox value={q} onChange={setQ} label={`Search ${noun}s`} placeholder="Search by title" />
         <SelectFilter label="Status" value={status} onChange={setStatus} options={[{ value: "", label: "Any status" }, { value: "published", label: "Published" }, { value: "draft", label: "Draft" }, { value: "closed", label: "Closed" }]} />
         <SelectFilter label="Moderation" value={moderation} onChange={setModeration} options={[{ value: "", label: "Any moderation" }, { value: "false", label: "Not blocked" }, { value: "true", label: "Blocked" }]} />
         <SelectFilter label="Category" value={category} onChange={setCategory} options={[{ value: "", label: "All categories" }, ...JOB_CATEGORIES.map((c) => ({ value: c as string, label: c }))]} />
-      </div>
+      </AdminFilterBar>
       <ListShell state={list.state} error={list.error} count={list.items.length} onRetry={list.reload} empty={`No ${noun}s match these filters`} pagination={list.pagination} onPage={list.setPage}>
-        <DataTable caption={kind} head={["Title", "Company / posted by", "Status", "Applications", "Created", ""]}>
+        <DataTable caption={kind} head={["Title", "Company / posted by", "Status", "Applications", "Created", "Actions"]}>
           {list.items.map((j) => (
             <tr key={j._id}>
               <td className="px-4 py-3"><Link to={`/jobs/${j._id}`} className="font-semibold hover:text-bridge">{j.title}</Link><p className="text-xs text-ink-soft">{typeLabel(j.type)} · {j.category} · {j.location}</p></td>

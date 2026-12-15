@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AdminPageFrame, Badge, DataTable, ListShell, PageHeader, SearchBox, SelectFilter, shortDateTime } from "@/components/AdminBits";
+import { AdminFilterBar, AdminPageFrame, Badge, DataTable, ListShell, PageHeader, SearchBox, SelectFilter, shortDateTime } from "@/components/AdminBits";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
@@ -34,16 +34,16 @@ export default function AdminUsers() {
   }
 
   return (
-    <AdminPageFrame>
+    <AdminPageFrame pageName="users">
       <PageHeader title="Users" subtitle="Job seekers, recruiters and admins. Blocking signs the person out immediately." />
-      <div className="mb-4 flex flex-wrap gap-2">
+      <AdminFilterBar>
         <SearchBox value={q} onChange={setQ} label="Search users" placeholder="Search by name or email" />
         <SelectFilter label="Role" value={role} onChange={setRole} options={[{ value: "", label: "All roles" }, { value: "job_seeker", label: "Job seekers" }, { value: "recruiter", label: "Recruiters" }, { value: "admin", label: "Admins" }]} />
         <SelectFilter label="Status" value={blocked} onChange={setBlocked} options={[{ value: "", label: "Any status" }, { value: "false", label: "Active" }, { value: "true", label: "Blocked" }]} />
         <SelectFilter label="Sort users" value={sort} onChange={setSort} options={[{ value: "newest", label: "Newest first" }, { value: "oldest", label: "Oldest first" }, { value: "name", label: "Name A–Z" }]} />
-      </div>
+      </AdminFilterBar>
       <ListShell state={list.state} error={list.error} count={list.items.length} onRetry={list.reload} empty="No users match these filters" pagination={list.pagination} onPage={list.setPage}>
-        <DataTable caption="Users" head={["User", "Role", "Status", "Activity", "Last login", "Joined", ""]}>
+        <DataTable caption="Users" head={["User", "Role", "Status", "Activity", "Last login", "Joined", "Actions"]}>
           {list.items.map((u) => (
             <tr key={u._id}>
               <td className="px-4 py-3"><p className="font-semibold">{u.name}</p><p className="text-xs text-ink-soft">{u.email}</p></td>

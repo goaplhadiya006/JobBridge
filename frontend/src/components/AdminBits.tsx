@@ -8,28 +8,34 @@ import Pagination from "@/components/Pagination";
 /** Title row + filter row shared by the admin list pages. */
 export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-end">
-      <div>
-        <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl text-ink dark:text-slate-100">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-3xl text-sm leading-6 text-ink-soft dark:text-slate-400">{subtitle}</p>}
+    <header className="admin-page-heading">
+      <div className="admin-page-heading__copy">
+        <p className="admin-page-heading__eyebrow"><span>Operations workspace</span><span aria-hidden="true">/</span><span>{title}</span></p>
+        <h1>{title}</h1>
+        {subtitle && <p className="admin-page-heading__description">{subtitle}</p>}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-2 sm:justify-end">{children}</div>}
-    </div>
+      {children && <div className="admin-page-heading__actions">{children}</div>}
+    </header>
   );
 }
 
-/** Soft, image-free auth-page backdrop and glass card for admin content pages. */
-export function AdminPageFrame({ children }: { children: ReactNode }) {
+/** Shared canvas and layout boundary for every page in the admin workspace. */
+export function AdminPageFrame({ children, pageName, className = "" }: { children: ReactNode; pageName?: string; className?: string }) {
   return (
-    <div className="admin-page">
+    <div className={`admin-page${className ? ` ${className}` : ""}`} data-admin-page={pageName}>
       <div className="admin-page__content">{children}</div>
     </div>
   );
 }
 
+/** Consistent responsive search and filter surface for admin collection pages. */
+export function AdminFilterBar({ children }: { children: ReactNode }) {
+  return <div className="admin-filter-bar">{children}</div>;
+}
+
 export function SearchBox({ value, onChange, label, placeholder }: { value: string; onChange: (v: string) => void; label: string; placeholder?: string }) {
   return (
-    <label className="relative block min-w-0 flex-1 sm:min-w-[12rem]">
+    <label className="admin-search-box relative block min-w-0 flex-1 sm:min-w-[12rem]">
       <span className="sr-only">{label}</span>
       <Search className="absolute left-3 top-3 h-4 w-4 text-ink-soft dark:text-slate-400" aria-hidden />
       <input type="search" className="input pl-9" placeholder={placeholder ?? label} value={value} onChange={(e) => onChange(e.target.value)} />
@@ -63,7 +69,7 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 export function DataTable({ head, children, caption }: { head: string[]; children: ReactNode; caption: string }) {
   return (
     <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bridge" tabIndex={0} role="region" aria-label={`${caption} table, scrollable`}>
-      <table className="data-table w-full min-w-[40rem] text-left text-sm">
+      <table className="data-table admin-data-table w-full min-w-0 text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 border-b border-line dark:border-slate-800 bg-paper dark:bg-slate-800/90 text-xs uppercase tracking-wide text-ink-soft dark:text-slate-400">
           <tr>{head.map((h) => <th key={h} scope="col" className="px-4 py-2.5 font-semibold">{h}</th>)}</tr>

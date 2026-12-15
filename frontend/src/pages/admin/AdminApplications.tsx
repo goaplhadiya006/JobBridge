@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AdminPageFrame, DataTable, ListShell, PageHeader, SearchBox, SelectFilter, shortDateTime } from "@/components/AdminBits";
+import { AdminFilterBar, AdminPageFrame, DataTable, ListShell, PageHeader, SearchBox, SelectFilter, shortDateTime } from "@/components/AdminBits";
 import ScoreBadge from "@/components/ScoreBadge";
 import { useToast } from "@/contexts/ToastContext";
 import { useAdminList, useDebounced } from "@/hooks/useAdminList";
@@ -24,14 +24,14 @@ export default function AdminApplications() {
   }
 
   return (
-    <AdminPageFrame>
+    <AdminPageFrame pageName="applications">
       <PageHeader title="Applications" subtitle="Every application on the platform. Match scores come from the ML service when the application was sent." />
-      <div className="mb-4 flex flex-wrap gap-2">
+      <AdminFilterBar>
         <SearchBox value={q} onChange={setQ} label="Search applications" placeholder="Search by applicant or job title" />
         <SelectFilter label="Status" value={status} onChange={setStatus} options={[{ value: "", label: "Any status" }, ...RECRUITER_APPLICATION_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))]} />
         <SelectFilter label="AI score" value={scored} onChange={setScored} options={[{ value: "", label: "Scored or not" }, { value: "true", label: "Scored" }, { value: "false", label: "Not scored" }]} />
         <SelectFilter label="Sort" value={sort} onChange={setSort} options={[{ value: "newest", label: "Newest first" }, { value: "match", label: "Best match first" }]} />
-      </div>
+      </AdminFilterBar>
       <ListShell state={list.state} error={list.error} count={list.items.length} onRetry={list.reload} empty="No applications match these filters" pagination={list.pagination} onPage={list.setPage}>
         <DataTable caption="Applications" head={["Applicant", "Job", "AI match", "Skills gap", "Status", "Applied"]}>
           {list.items.map((a) => (

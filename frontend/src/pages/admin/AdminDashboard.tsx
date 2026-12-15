@@ -32,14 +32,14 @@ export default function AdminDashboard() {
   const hour = new Date().getHours();
   const salutation = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
-  if (overview.state === "loading" || !overview.data) return <AdminPageFrame><CardSkeletons count={3} /></AdminPageFrame>;
-  if (overview.state === "error") return <AdminPageFrame><ErrorState message={overview.error} onRetry={overview.reload} /></AdminPageFrame>;
+  if (overview.state === "loading" || !overview.data) return <AdminPageFrame pageName="dashboard"><CardSkeletons count={3} /></AdminPageFrame>;
+  if (overview.state === "error") return <AdminPageFrame pageName="dashboard"><ErrorState message={overview.error} onRetry={overview.reload} /></AdminPageFrame>;
   const { totals: t, newMessages, recentActivity, attention } = overview.data;
   const a = analytics.data;
   const openCount = attention.pendingVerifications + attention.unresolvedReports;
   const reviewHref = attention.pendingVerifications ? "/admin/moderation?tab=verifications" : attention.unresolvedReports ? "/admin/moderation?tab=reports" : "/admin/moderation";
 
-  return <AdminPageFrame>
+  return <AdminPageFrame pageName="dashboard">
     <div className="admin-dashboard">
       <header className="admin-overview-header">
         <div className="admin-overview-copy"><p className="admin-overview-eyebrow">JOBBRIDGE · ADMIN OVERVIEW</p><p className="admin-overview-date">{date}</p><h1>{salutation}, {user?.name?.trim().split(/\s+/)[0] || "Admin"}</h1><p className="admin-overview-subtitle">Here’s what’s happening across JobBridge today.</p></div>
@@ -50,9 +50,9 @@ export default function AdminDashboard() {
       <section aria-labelledby="overview-kpis">
         <div className="admin-section-heading"><div><h2 id="overview-kpis">Platform overview</h2><p>Live totals from the JobBridge database</p></div><span className="admin-live-status"><i /> Live data</span></div>
         <div className="admin-kpi-grid">
-          <MetricTile label="Total users" value={t.users} hint={`${t.jobSeekers} job seekers · ${t.recruiters} recruiters`} icon={<Users />} to="/admin/users" />
+          <MetricTile label="Total users" value={t.users} hint={`${t.jobSeekers} job seekers | ${t.recruiters} recruiters | ${t.admins} admins`} icon={<Users />} to="/admin/users" />
           <MetricTile label="Companies" value={t.companies} hint={`${t.verifiedCompanies} verified`} icon={<Building2 />} to="/admin/companies" />
-          <MetricTile label="Active listings" value={t.openListings} hint={`${t.jobs} jobs · ${t.internships} internships`} icon={<Briefcase />} to="/admin/jobs" />
+          <MetricTile label="Live listings" value={t.openListings} hint="Published and unblocked" icon={<Briefcase />} to="/admin/jobs" />
           <MetricTile label="Applications" value={t.applications} hint={`${pct(t.averageMatchScore)} average match`} icon={<ListChecks />} to="/admin/applications" />
           <MetricTile label="Company reviews" value={attention.pendingVerifications} hint="Awaiting verification" icon={<Building2 />} tone="amber" to="/admin/moderation?tab=verifications" />
           <MetricTile label="Open reports" value={attention.unresolvedReports} hint="Requires moderation" icon={<CircleAlert />} tone={attention.unresolvedReports ? "red" : "teal"} to="/admin/moderation?tab=reports" />

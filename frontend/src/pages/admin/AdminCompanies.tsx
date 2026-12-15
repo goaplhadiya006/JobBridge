@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AdminPageFrame, Badge, DataTable, ListShell, PageHeader, SearchBox, SelectFilter } from "@/components/AdminBits";
+import { AdminFilterBar, AdminPageFrame, Badge, DataTable, ListShell, PageHeader, SearchBox, SelectFilter } from "@/components/AdminBits";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { useToast } from "@/contexts/ToastContext";
 import { useAdminList, useDebounced } from "@/hooks/useAdminList";
@@ -33,15 +33,15 @@ export default function AdminCompanies() {
   }
 
   return (
-    <AdminPageFrame>
+    <AdminPageFrame pageName="companies">
       <PageHeader title="Companies" subtitle="Verify genuine employers; block a company to hide it and its jobs." />
-      <div className="mb-4 flex flex-wrap gap-2">
+      <AdminFilterBar>
         <SearchBox value={q} onChange={setQ} label="Search companies" placeholder="Search by company name" />
         <SelectFilter label="Filter" value={filter} onChange={setFilter} options={[{ value: "", label: "All companies" }, { value: "verified", label: "Verified" }, { value: "unverified", label: "Not verified" }, { value: "blocked", label: "Blocked" }]} />
         <SelectFilter label="Sort companies" value={sort} onChange={setSort} options={[{ value: "newest", label: "Newest first" }, { value: "oldest", label: "Oldest first" }, { value: "name", label: "Name A–Z" }]} />
-      </div>
+      </AdminFilterBar>
       <ListShell state={list.state} error={list.error} count={list.items.length} onRetry={list.reload} empty="No companies match these filters" pagination={list.pagination} onPage={list.setPage}>
-        <DataTable caption="Companies" head={["Company", "Owner", "Status", "Listings", "Created", ""]}>
+        <DataTable caption="Companies" head={["Company", "Owner", "Status", "Listings", "Created", "Actions"]}>
           {list.items.map((c) => (
             <tr key={c._id}>
               <td className="px-4 py-3"><Link to={`/companies/${c.slug}`} className="font-semibold hover:text-bridge">{c.name}</Link><p className="text-xs text-ink-soft">{[c.industry, c.location].filter(Boolean).join(" · ") || "—"}</p></td>

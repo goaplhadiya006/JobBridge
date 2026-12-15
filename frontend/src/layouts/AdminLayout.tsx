@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -43,6 +43,14 @@ export default function AdminLayout() {
   const overview = useResource(overviewRequest, []);
   const currentPage = nav.find((item) => pathname === item.to || pathname.startsWith(`${item.to}/`))?.label ?? "Admin";
 
+  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileOpen(false); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileOpen]);
+
   function goToAdminPage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const query = quickFind.trim().toLowerCase();
@@ -55,13 +63,13 @@ export default function AdminLayout() {
   return (
     <div className={`admin-shell${collapsed ? " admin-shell--collapsed" : ""}`}>
       <a href="#admin-main" className="sr-only z-50 rounded-md bg-white p-3 text-bridge focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to admin content</a>
-      <header className="admin-topbar">
+      <header className="admin-topbar" aria-label="Admin workspace header">
         <div className="admin-topbar__brand">
-          <button className="admin-icon-button admin-mobile-toggle" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <Menu />}</button>
+          <button className="admin-icon-button admin-mobile-toggle" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="admin-sidebar" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <Menu />}</button>
           <Link to="/admin/dashboard" className="admin-brand"><LogoMark className="h-8 w-8" /><span>Job<span>Bridge</span></span><b>ADMIN</b></Link>
         </div>
         <div className="admin-topbar__context"><span>Workspace</span><i>/</i><strong>{currentPage}</strong></div>
-        <form className="admin-quick-find" role="search" onSubmit={goToAdminPage}>
+        <form className="admin-quick-find" role="search" aria-label="Find an admin page" onSubmit={goToAdminPage}>
           <Search className="admin-quick-find__icon" aria-hidden="true" />
           <input aria-label="Find an admin page" list="admin-page-options" value={quickFind} onChange={(event) => { setQuickFind(event.target.value); setQuickFindMessage(""); }} placeholder="Search pages…" />
           <datalist id="admin-page-options">{nav.map((item) => <option key={item.to} value={item.label} />)}</datalist>
@@ -79,9 +87,9 @@ export default function AdminLayout() {
       </header>
       <div className="admin-body">
         {mobileOpen && <button className="admin-sidebar-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
-        <aside className={`admin-sidebar${mobileOpen ? " admin-sidebar--open" : ""}`} aria-label="Admin navigation">
+        <aside id="admin-sidebar" className={`admin-sidebar${mobileOpen ? " admin-sidebar--open" : ""}`} aria-label="Admin navigation">
           <button className="admin-collapse-button" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}><ChevronLeft aria-hidden="true" /></button>
-          <nav>
+          <nav aria-label="Admin sections">
             {groups.map((group) => <div className="admin-nav-group" key={group.label}>
               <p className="admin-nav-group__label">{group.label}</p>
               {group.items.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} title={collapsed ? label : undefined} onClick={() => setMobileOpen(false)} className={({ isActive }) => `admin-nav-link${isActive ? " is-active" : ""}`}>
