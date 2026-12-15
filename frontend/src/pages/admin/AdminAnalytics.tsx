@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
-import { AdminPageFrame, DataTable, PageHeader, SelectFilter } from "@/components/AdminBits";
+import { Activity, BriefcaseBusiness, Building2, ClipboardList, Plus, Users } from "lucide-react";
+import { AdminPageFrame, DataTable, SelectFilter } from "@/components/AdminBits";
 import { BarList, ChartCard, Histogram, LineChart, NoData, ShareBar, StatCard } from "@/components/charts";
 import { CardSkeletons } from "@/components/JobCard";
 import { ErrorState } from "@/components/StateMessage";
@@ -41,25 +41,38 @@ export default function AdminAnalytics() {
 
   return (
     <AdminPageFrame>
-      <PageHeader title="Analytics" subtitle="Every figure is computed from the database when this page loads.">
-        <SelectFilter label="Time range" value={days} onChange={setDays} options={[{ value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }, { value: "90", label: "Last 90 days" }]} />
-      </PageHeader>
+      <div className="mb-6 rounded-2xl border border-line/80 bg-gradient-to-br from-white via-white to-bridge-tint/70 p-5 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-900 sm:p-7">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-bridge-dark dark:text-teal-300"><Activity className="h-4 w-4" aria-hidden /> Operations overview</p>
+            <h1 className="text-2xl font-extrabold tracking-tight text-ink dark:text-slate-100 sm:text-3xl">Analytics</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-soft dark:text-slate-400">A clear snapshot of platform activity, listings, applications, skills, and AI results.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+            <span className="text-xs text-ink-soft dark:text-slate-400">Activity chart</span>
+            <SelectFilter label="Activity chart date range" value={days} onChange={setDays} options={[{ value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }, { value: "90", label: "Last 90 days" }]} />
+          </div>
+        </div>
+        {a && <p className="mt-4 text-xs text-ink-soft dark:text-slate-500">Updated {new Date(a.generatedAt).toLocaleString("en-IN")} · Date range applies to the activity chart; other totals are all-time unless marked otherwise.</p>}
+      </div>
 
       {state === "loading" && !a && <CardSkeletons count={4} />}
       {state === "error" && <ErrorState message={error} onRetry={reload} />}
       {a && (
-        <div className={state === "loading" ? "space-y-6 opacity-60" : "space-y-6"} aria-busy={state === "loading"}>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatCard label="Users" value={a.totals.users} hint={`${a.totals.jobSeekers} seekers · ${a.totals.recruiters} recruiters`} />
-            <StatCard label="Companies" value={a.totals.companies} />
-            <StatCard label="Jobs / internships" value={`${a.totals.jobs} / ${a.totals.internships}`} hint={`${a.totals.openListings} live`} />
-            <StatCard label="Applications" value={a.totals.applications} />
+        <div className={`admin-dashboard-analytics space-y-6 ${state === "loading" ? "opacity-60" : ""}`} aria-busy={state === "loading"}>
+          <div><h2 className="text-lg font-bold text-ink dark:text-slate-100">Platform snapshot</h2><p className="text-xs text-ink-soft dark:text-slate-400">All-time totals, except live listings</p></div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard label="All users" value={a.totals.users} hint={`${a.totals.jobSeekers} job seekers · ${a.totals.recruiters} recruiters · ${a.totals.admins} admins`} icon={<Users className="h-4 w-4" aria-hidden />} />
+            <StatCard label="Companies" value={a.totals.companies} hint={`${a.totals.verifiedCompanies} verified`} icon={<Building2 className="h-4 w-4" aria-hidden />} />
+            <StatCard label="Live listings" value={a.totals.openListings} hint={a.distributions.jobTypes.map((item) => `${item.count} ${item.label.replace("_", " ")}`).join(" | ") || "No published listings yet"} icon={<BriefcaseBusiness className="h-4 w-4" aria-hidden />} />
+            <StatCard label="Applications" value={a.totals.applications} hint={a.distributions.applicationStatuses.map((item) => `${item.count} ${item.label.replace("_", " ")}`).join(" | ") || "No applications yet"} icon={<ClipboardList className="h-4 w-4" aria-hidden />} />
           </div>
 
-          <ChartCard title={`Activity over the last ${a.trends.days} days`} subtitle="Per day, UTC">
+          <ChartCard title={`Activity · last ${a.trends.days} days`} subtitle="New users, job listings, and applications created per day (UTC)">
             <LineChart series={[{ name: "New users", points: a.trends.users }, { name: "Jobs created", points: a.trends.jobs }, { name: "Applications", points: a.trends.applications }]} />
           </ChartCard>
 
+          <div><h2 className="text-lg font-bold text-ink dark:text-slate-100">Marketplace & applications</h2><p className="text-xs text-ink-soft dark:text-slate-400">Lifetime status totals and currently published listings</p></div>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <ChartCard title="Application statuses"><ShareBar items={a.distributions.applicationStatuses} /></ChartCard>
             <ChartCard title="Users by role"><ShareBar items={a.distributions.userRoles} /></ChartCard>
@@ -67,8 +80,8 @@ export default function AdminAnalytics() {
             <ChartCard title="Live listings by type"><BarList items={a.distributions.jobTypes.map((t) => ({ ...t, label: t.label.replace("_", " ") }))} /></ChartCard>
           </div>
 
-          <h2 className="pt-2 text-xl font-extrabold">Skills</h2>
-          {a.skills.capped && <p role="status" className="rounded-md bg-amber-50 p-3 text-sm text-amber-800">The database is large, so only the newest 20,000 records per collection were read for the skill figures.</p>}
+          <div><h2 className="text-lg font-bold text-ink dark:text-slate-100">Skills</h2><p className="text-xs text-ink-soft dark:text-slate-400">Demand and gaps across the latest available records</p></div>
+          {a.skills.capped && <p role="status" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">Skill figures are based on at most the newest 20,000 records per collection.</p>}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <ChartCard title="Most demanded in jobs" subtitle={`Skills listed on ${a.skills.liveJobs} live listing${a.skills.liveJobs === 1 ? "" : "s"}. Amber = not in the skill catalogue`}>
               <BarList items={asBars(a.skills.mostDemandedInJobs)} empty="No live jobs list any skills yet." />
@@ -97,7 +110,7 @@ export default function AdminAnalytics() {
             )}
           </ChartCard>
 
-          <h2 className="pt-2 text-xl font-extrabold">AI / ML</h2>
+          <div><h2 className="text-lg font-bold text-ink dark:text-slate-100">AI / ML insights</h2><p className="text-xs text-ink-soft dark:text-slate-400">Summaries of stored model results</p></div>
           <div className="grid gap-3 sm:grid-cols-3">
             <StatCard label="AI service" value={a.mlService.status === "up" ? "Running" : "Unavailable"}
               hint={a.mlService.status === "up" ? `v${a.mlService.version ?? "?"} · models: ${a.mlService.models?.join(", ") || "none trained"}` : "These statistics come from stored results, so they still work."} />
