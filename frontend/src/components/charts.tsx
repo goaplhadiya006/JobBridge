@@ -91,7 +91,7 @@ export function LineChart({ series, height = 200 }: { series: { name: string; po
 
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${height}`} className="h-auto w-full text-slate-400 dark:text-slate-500" role="img" aria-label={series.map((s) => `${s.name}: ${s.points.reduce((a, p) => a + p.count, 0)} in total`).join("; ")}>
+      <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" className="block h-[220px] w-full text-slate-400 dark:text-slate-500 sm:h-[250px]" role="img" aria-label={series.map((s) => `${s.name}: ${s.points.reduce((a, p) => a + p.count, 0)} in total`).join("; ")}>
         {ticks.map((t) => (
           <g key={t}>
             <line x1={padL} x2={W - padR} y1={y(t)} y2={y(t)} stroke="currentColor" strokeOpacity="0.3" strokeWidth="1" />

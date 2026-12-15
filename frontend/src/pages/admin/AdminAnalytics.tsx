@@ -41,7 +41,7 @@ export default function AdminAnalytics() {
 
   return (
     <AdminPageFrame>
-      <div className="mb-6 rounded-2xl border border-line/80 bg-gradient-to-br from-white via-white to-bridge-tint/70 p-5 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-900 sm:p-7">
+      <div className="admin-analytics-header mb-6 rounded-2xl border border-line/80 bg-gradient-to-br from-white via-white to-bridge-tint/70 p-5 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-900 sm:p-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-bridge-dark dark:text-teal-300"><Activity className="h-4 w-4" aria-hidden /> Operations overview</p>
@@ -59,12 +59,12 @@ export default function AdminAnalytics() {
       {state === "loading" && !a && <CardSkeletons count={4} />}
       {state === "error" && <ErrorState message={error} onRetry={reload} />}
       {a && (
-        <div className={`admin-dashboard-analytics space-y-6 ${state === "loading" ? "opacity-60" : ""}`} aria-busy={state === "loading"}>
-          <div><h2 className="text-lg font-bold text-ink dark:text-slate-100">Platform snapshot</h2><p className="text-xs text-ink-soft dark:text-slate-400">All-time totals, except live listings</p></div>
+        <div className={`admin-analytics-content space-y-6 ${state === "loading" ? "opacity-60" : ""}`} aria-busy={state === "loading"}>
+          <div className="admin-analytics-section-heading"><div><h2>Platform snapshot</h2><p>All-time totals, except live listings</p></div></div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard label="All users" value={a.totals.users} hint={`${a.totals.jobSeekers} job seekers · ${a.totals.recruiters} recruiters · ${a.totals.admins} admins`} icon={<Users className="h-4 w-4" aria-hidden />} />
             <StatCard label="Companies" value={a.totals.companies} hint={`${a.totals.verifiedCompanies} verified`} icon={<Building2 className="h-4 w-4" aria-hidden />} />
-            <StatCard label="Live listings" value={a.totals.openListings} hint={a.distributions.jobTypes.map((item) => `${item.count} ${item.label.replace("_", " ")}`).join(" | ") || "No published listings yet"} icon={<BriefcaseBusiness className="h-4 w-4" aria-hidden />} />
+            <StatCard label="Live listings" value={a.totals.openListings} hint={`${a.distributions.jobTypes.map((item) => `${item.count} ${item.label.replace("_", " ")}`).join(" | ") || "No published listings yet"} · ${a.totals.jobs} jobs and ${a.totals.internships} internships total`} icon={<BriefcaseBusiness className="h-4 w-4" aria-hidden />} />
             <StatCard label="Applications" value={a.totals.applications} hint={a.distributions.applicationStatuses.map((item) => `${item.count} ${item.label.replace("_", " ")}`).join(" | ") || "No applications yet"} icon={<ClipboardList className="h-4 w-4" aria-hidden />} />
           </div>
 
@@ -72,7 +72,7 @@ export default function AdminAnalytics() {
             <LineChart series={[{ name: "New users", points: a.trends.users }, { name: "Jobs created", points: a.trends.jobs }, { name: "Applications", points: a.trends.applications }]} />
           </ChartCard>
 
-          <div><h2 className="text-lg font-bold text-ink dark:text-slate-100">Marketplace & applications</h2><p className="text-xs text-ink-soft dark:text-slate-400">Lifetime status totals and currently published listings</p></div>
+          <div className="admin-analytics-section-heading"><div><h2>Marketplace & applications</h2><p>Lifetime status totals and currently published listings</p></div></div>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <ChartCard title="Application statuses"><ShareBar items={a.distributions.applicationStatuses} /></ChartCard>
             <ChartCard title="Users by role"><ShareBar items={a.distributions.userRoles} /></ChartCard>
@@ -80,7 +80,7 @@ export default function AdminAnalytics() {
             <ChartCard title="Live listings by type"><BarList items={a.distributions.jobTypes.map((t) => ({ ...t, label: t.label.replace("_", " ") }))} /></ChartCard>
           </div>
 
-          <div><h2 className="text-lg font-bold text-ink dark:text-slate-100">Skills</h2><p className="text-xs text-ink-soft dark:text-slate-400">Demand and gaps across the latest available records</p></div>
+          <div className="admin-analytics-section-heading"><div><h2>Skills</h2><p>Demand and gaps across the latest available records</p></div></div>
           {a.skills.capped && <p role="status" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">Skill figures are based on at most the newest 20,000 records per collection.</p>}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <ChartCard title="Most demanded in jobs" subtitle={`Skills listed on ${a.skills.liveJobs} live listing${a.skills.liveJobs === 1 ? "" : "s"}. Amber = not in the skill catalogue`}>
@@ -110,7 +110,7 @@ export default function AdminAnalytics() {
             )}
           </ChartCard>
 
-          <div><h2 className="text-lg font-bold text-ink dark:text-slate-100">AI / ML insights</h2><p className="text-xs text-ink-soft dark:text-slate-400">Summaries of stored model results</p></div>
+          <div className="admin-analytics-section-heading"><div><h2>AI / ML insights</h2><p>Summaries of stored model results</p></div></div>
           <div className="grid gap-3 sm:grid-cols-3">
             <StatCard label="AI service" value={a.mlService.status === "up" ? "Running" : "Unavailable"}
               hint={a.mlService.status === "up" ? `v${a.mlService.version ?? "?"} · models: ${a.mlService.models?.join(", ") || "none trained"}` : "These statistics come from stored results, so they still work."} />
@@ -134,7 +134,7 @@ export default function AdminAnalytics() {
             </ChartCard>
           </div>
           <p className="text-xs text-ink-soft">
-            Match scores and resume scores describe how the models rated candidates, not how recruiters decided. The resume score is a quality checklist and the classifier was trained on synthetic data, so treat these as indicators. Generated {new Date(a.generatedAt).toLocaleString("en-IN")}.
+            Match and resume scores describe model results, not recruiter decisions. Resume scores are quality checklist indicators; the classifier was trained on synthetic data. Counts outside the activity chart are all-time snapshots.
           </p>
         </div>
       )}
