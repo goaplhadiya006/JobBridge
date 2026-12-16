@@ -6,6 +6,7 @@ import { ArrowRight, BriefcaseBusiness, Building2, Check, CheckCircle2, CircleAl
 import { Link, Navigate } from "react-router-dom";
 import LogoMark from "@/components/LogoMark";
 import ResendVerificationForm from "@/components/ResendVerificationForm";
+import AuthCardDisintegration from "@/components/AuthCardDisintegration";
 import { useAuth } from "@/contexts/AuthContext";
 import { api, errorMessage } from "@/services/api";
 import { roleHome } from "@/utils/profile";
@@ -19,8 +20,10 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submissionFailed, setSubmissionFailed] = useState(false);
+  const [disintegrating, setDisintegrating] = useState(false);
   const [tiltEnabled, setTiltEnabled] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const pendingRegistrationRef = useRef<{ email: string; message: string; emailSent: boolean } | null>(null);
   const oauthBase = `${(api.defaults.baseURL ?? "").replace(/\/$/, "")}/auth/oauth`;
   const saveOAuthPreference = () => sessionStorage.setItem("jobbridge_oauth_remember", "true");
   const { register, handleSubmit, watch, setError, formState: { errors, isSubmitting, isValid } } = useForm<RegisterForm>({
@@ -72,7 +75,8 @@ export default function Register() {
         ...(v.role === "recruiter" ? { companyName: v.companyName } : {}),
         website: v.website,
       });
-      setRegistration({ email: v.email, message: result.message, emailSent: result.emailSent });
+      pendingRegistrationRef.current = { email: v.email, message: result.message, emailSent: result.emailSent };
+      setDisintegrating(true);
     } catch (e) {
       setSubmissionFailed(true);
       if (axios.isAxiosError(e)) {
@@ -92,6 +96,12 @@ export default function Register() {
     }
   }
 
+  function finishRegistrationTransition() {
+    if (pendingRegistrationRef.current) setRegistration(pendingRegistrationRef.current);
+    pendingRegistrationRef.current = null;
+    setDisintegrating(false);
+  }
+
   return (
     <section className="auth-login-page auth-register-page">
       <div className="signup-surreal-scene" aria-hidden="true">
@@ -102,7 +112,7 @@ export default function Register() {
         <span className="signup-scene-token signup-scene-token--case"><BriefcaseBusiness /></span>
       </div>
       <div className="auth-login-layout auth-register-layout">
-        <div ref={cardRef} onPointerMove={handleCardPointerMove} onPointerLeave={resetCardTilt} className={`auth-login-card auth-register-card signup-tilt-card${submissionFailed ? " is-shaking" : ""}`}>
+        <div ref={cardRef} onPointerMove={handleCardPointerMove} onPointerLeave={resetCardTilt} className={`auth-login-card auth-register-card signup-tilt-card${submissionFailed ? " is-shaking" : ""}${disintegrating ? " auth-card--disintegrating" : ""}`}>
           <div className="relative z-10">
             <Link to="/" className="auth-login-card-brand"><LogoMark className="h-9 w-9" /><span>Job<span>Bridge</span></span></Link>
             <div className="auth-login-intro auth-register-intro">
@@ -194,7 +204,7 @@ export default function Register() {
                     {errors.confirmPassword && <p id="confirm-password-error" role="alert" className="auth-login-validation-error"><CircleAlert size={13} aria-hidden="true" />{errors.confirmPassword.message}</p>}
                   </div>
 
-                  <button className="auth-login-submit auth-register-submit" disabled={isSubmitting || !isValid} aria-busy={isSubmitting}>
+                  <button className="auth-login-submit auth-register-submit" disabled={isSubmitting || !isValid || disintegrating} aria-busy={isSubmitting}>
                     {isSubmitting ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Creating account…</> : <>Create account <ArrowRight size={16} aria-hidden="true" /></>}
                   </button>
                   <p className="signup-trust-note"><ShieldCheck size={13} aria-hidden="true" /> Your account details stay protected</p>
@@ -215,6 +225,7 @@ export default function Register() {
           </div>
         </div>
       </div>
+      <AuthCardDisintegration active={disintegrating} targetRef={cardRef} onComplete={finishRegistrationTransition} />
     </section>
   );
 }

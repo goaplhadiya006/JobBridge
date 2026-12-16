@@ -7,10 +7,12 @@ import type { User } from "@/types";
 interface AuthValue {
   user: User | null;
   loading: boolean;
+  guestRedirectDeferred: boolean;
   login: (email: string, password: string, remember?: boolean) => Promise<User>;
   register: (d: RegistrationRequest) => Promise<RegistrationResponse>;
   logout: () => Promise<void>;
   setUser: (u: User) => void;
+  setGuestRedirectDeferred: (deferred: boolean) => void;
   replaceToken: (t: string | null, remember?: boolean) => void;
 }
 
@@ -19,6 +21,7 @@ const Ctx = createContext<AuthValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(Boolean(getToken()));
+  const [guestRedirectDeferred, setGuestRedirectDeferred] = useState(false);
 
   useEffect(() => {
     if (!getToken()) return;
@@ -46,8 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthValue>(
-    () => ({ user, loading, login, register, logout, setUser, replaceToken: setToken }),
-    [user, loading, login, register, logout]
+    () => ({ user, loading, guestRedirectDeferred, login, register, logout, setUser, setGuestRedirectDeferred, replaceToken: setToken }),
+    [user, loading, guestRedirectDeferred, login, register, logout]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

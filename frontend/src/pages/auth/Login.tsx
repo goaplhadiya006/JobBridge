@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,6 +7,7 @@ import { ArrowRight, BriefcaseBusiness, CircleAlert, Eye, EyeOff, FileText, Gith
 import { useAuth } from "@/contexts/AuthContext";
 import LogoMark from "@/components/LogoMark";
 import ResendVerificationForm from "@/components/ResendVerificationForm";
+import AuthCardDisintegration from "@/components/AuthCardDisintegration";
 import { api, errorMessage } from "@/services/api";
 import { allowedReturnPath, roleHome } from "@/utils/profile";
 import { LoginForm, loginSchema } from "@/utils/validation";
@@ -15,7 +16,7 @@ import { LoginForm, loginSchema } from "@/utils/validation";
 const loginHeroImagePriority = { fetchpriority: "high" };
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, setGuestRedirectDeferred } = useAuth();
   const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from;
   const [searchParams] = useSearchParams();
@@ -23,19 +24,33 @@ export default function Login() {
   const [verificationEmail, setVerificationEmail] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
+  const [disintegrating, setDisintegrating] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const destinationRef = useRef<string | null>(null);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) });
+
+  useEffect(() => () => setGuestRedirectDeferred(false), [setGuestRedirectDeferred]);
 
   async function onSubmit(v: LoginForm) {
     setServerError("");
+    setGuestRedirectDeferred(true);
     try {
       const u = await login(v.email, v.password, rememberMe);
-      navigate(allowedReturnPath(from, u.role) ?? roleHome(u.role), { replace: true });
+      destinationRef.current = allowedReturnPath(from, u.role) ?? roleHome(u.role);
+      setDisintegrating(true);
     } catch (e) {
+      setGuestRedirectDeferred(false);
       setServerError(errorMessage(e));
       const code = axios.isAxiosError(e) ? (e.response?.data as { details?: { code?: string } } | undefined)?.details?.code : undefined;
       setVerificationEmail(code === "EMAIL_NOT_VERIFIED" ? v.email : "");
     }
   }
+
+  const finishLoginTransition = useCallback(() => {
+    const destination = destinationRef.current;
+    setGuestRedirectDeferred(false);
+    if (destination) navigate(destination, { replace: true });
+  }, [navigate, setGuestRedirectDeferred]);
 
   const oauthError = searchParams.get("oauthError");
   const oauthErrorMessage = oauthError === "google_not_configured" || oauthError === "github_not_configured"
@@ -58,7 +73,7 @@ export default function Login() {
           <div className="auth-login-artwork"><picture><source type="image/webp" srcSet="/signup-career-journey-480.webp 480w, /signup-career-journey-800.webp 800w, /signup-career-journey-1200.webp 1200w, /signup-career-journey-1536.webp 1536w" sizes="(max-width: 900px) calc(100vw - 2.7rem), 650px" /><img {...loginHeroImagePriority} src="/signup-career-journey-800.webp" width={1536} height={1024} decoding="async" alt="A professional heading toward a brighter career in a modern city" /></picture><span className="auth-career-float auth-career-float--resume"><FileText aria-hidden /><span><strong>Resume ready</strong><small>Stand out to employers</small></span></span><span className="auth-career-float auth-career-float--job"><BriefcaseBusiness aria-hidden /><span><strong>New opportunity</strong><small>Matched to your skills</small></span></span><span className="auth-career-float auth-career-float--growth"><TrendingUp aria-hidden /><span><strong>Career growth</strong><small>Your next step awaits</small></span></span></div>
           <p className="auth-login-story-foot">One bridge between your skills and what’s next.</p>
         </aside>
-        <div className="auth-login-card">
+        <div ref={cardRef} className={`auth-login-card${disintegrating ? " auth-card--disintegrating" : ""}`}>
         <div className="relative z-10">
         <Link to="/" className="auth-login-card-brand"><LogoMark className="h-9 w-9" /><span>Job<span>Bridge</span></span></Link>
         <div className="auth-login-intro mt-5 text-center">
@@ -96,7 +111,7 @@ export default function Login() {
             </label>
             <Link to="/forgot-password" className="text-bridge hover:text-bridge-dark hover:underline">Forgot password?</Link>
           </div>
-          <button className="auth-login-submit flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-bridge-dark to-bridge text-sm font-bold text-white shadow-md shadow-bridge/20 transition hover:from-bridge-dark hover:to-bridge-dark disabled:opacity-60" disabled={isSubmitting}>
+          <button className="auth-login-submit flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-bridge-dark to-bridge text-sm font-bold text-white shadow-md shadow-bridge/20 transition hover:from-bridge-dark hover:to-bridge-dark disabled:opacity-60" disabled={isSubmitting || disintegrating}>
             {isSubmitting ? "Logging in…" : <>Log in <ArrowRight className="h-4 w-4" aria-hidden="true" /></>}
           </button>
         </form>
@@ -117,6 +132,7 @@ export default function Login() {
         </div>
         </div>
       </div>
+      <AuthCardDisintegration active={disintegrating} targetRef={cardRef} onComplete={finishLoginTransition} />
     </section>
   );
 }
