@@ -15,3 +15,4 @@ ml/.env
 
 # Browser profile
 .headless-chrome-profile/
+e2e/artifacts/
