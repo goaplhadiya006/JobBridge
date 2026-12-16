@@ -67,11 +67,27 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 
 /** Table with a horizontal scroll container (wide data never breaks the page on phones). */
 export function DataTable({ head, children, caption }: { head: string[]; children: ReactNode; caption: string }) {
+  const columnWidths: Record<string, number[]> = {
+    companies: [24, 22, 17, 8, 13, 16],
+    users: [20, 12, 12, 14, 16, 16, 10],
+    jobs: [22, 21, 15, 10, 13, 19],
+    internships: [22, 21, 15, 10, 13, 19],
+    applications: [19, 20, 10, 18, 15, 18],
+    skills: [20, 15, 27, 14, 24],
+    "activity log": [19, 20, 16, 45],
+    "top recommended jobs": [52, 18, 30],
+  };
+  const widths = columnWidths[caption.toLowerCase()];
+  const defaultWidth = 100 / head.length;
+
   return (
     <div className="admin-table-scroll-wrap">
       <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bridge" tabIndex={0} role="region" aria-label={`${caption} table, scrollable`}>
         <table className="data-table admin-data-table w-full min-w-0 text-left text-sm">
           <caption className="sr-only">{caption}</caption>
+          <colgroup>
+            {head.map((_, index) => <col key={index} style={{ width: `${widths?.[index] ?? defaultWidth}%` }} />)}
+          </colgroup>
           <thead className="sticky top-0 border-b border-line dark:border-slate-800 bg-paper dark:bg-slate-800/90 text-xs uppercase tracking-wide text-ink-soft dark:text-slate-400">
             <tr>{head.map((h) => <th key={h} scope="col" className="px-4 py-2.5 font-semibold">{h}</th>)}</tr>
           </thead>

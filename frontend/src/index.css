@@ -1533,7 +1533,6 @@ button, input, textarea, select { font: inherit; }
 .admin-page h1 { color:#17212c; font-size:1.6rem; font-weight:780; letter-spacing:-.04em; line-height:1.2; }
 .admin-page .mb-5.flex p { color:#6c7886; font-size:.83rem; line-height:1.55; }
 .admin-page .data-table { width:100%; min-width:min(100%,52rem); table-layout:auto; border-collapse:separate; border-spacing:0; font-size:.78rem; }
-.admin-page .data-table th:first-child,.admin-page .data-table td:first-child { min-width:clamp(9rem,18vw,14rem); }
 .admin-page .data-table th,.admin-page .data-table td { vertical-align:middle; }
 .admin-page .data-table td { word-break:normal; overflow-wrap:break-word; }
 .admin-page .data-table thead { position:static; background:#f6f8fa; color:#667382; }
@@ -3115,7 +3114,12 @@ html body :is(p,li,dd,dt,label,th,td) { overflow-wrap: anywhere; }
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
 }
-.admin-page .data-table { width: max(100%, 52rem); min-width: max(100%, 52rem); }
+.admin-page .data-table {
+  width: max(100%, 52rem);
+  min-width: max(100%, 52rem);
+  table-layout: fixed;
+}
+.admin-page .data-table :is(th, td) { box-sizing: border-box; min-width: 0; overflow-wrap: anywhere; }
 .admin-table-scroll-hint { display: none; }
 .admin-sidebar { top: 4.35rem; height: calc(100vh - 4.35rem); }
 .admin-topbar {
@@ -3204,7 +3208,7 @@ html body :is(p,li,dd,dt,label,th,td) { overflow-wrap: anywhere; }
 .admin-page .data-table {
   width: 100%;
   min-width: 52rem;
-  table-layout: auto;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   font-size: .79rem;
@@ -3213,7 +3217,6 @@ html body :is(p,li,dd,dt,label,th,td) { overflow-wrap: anywhere; }
 .admin-page .data-table td { padding: .82rem 1rem; border-bottom: 1px solid #edf2f3; color: #354a55; line-height: 1.45; vertical-align: middle; }
 .admin-page .data-table tbody tr:last-child td { border-bottom: 0; }
 .admin-page .data-table tbody tr:hover { background: #f7fbfb; }
-.admin-page .data-table td:first-child { min-width: 12rem; }
 .admin-page .data-table td:last-child > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
 .admin-page [role="region"][aria-label$="table, scrollable"] { max-width: 100%; border-color: var(--admin-line); border-radius: .9rem; background: var(--admin-surface); box-shadow: 0 3px 14px rgba(20,48,57,.035); scrollbar-color: #9fb8bd #f1f5f6; }
 .admin-page .admin-pagination { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: .65rem; margin-top: .85rem; border: 1px solid var(--admin-line); border-radius: .85rem; padding: .55rem .65rem; background: rgba(255,255,255,.8); }
@@ -3298,7 +3301,7 @@ html.dark .admin-message-inbox > div:first-child { background: var(--admin-surfa
   .admin-filter-bar { gap: .5rem; border-radius: .8rem; padding: .55rem; }
   .admin-filter-bar > .admin-search-box,
   .admin-filter-bar > label:not(.admin-search-box) { flex: 1 1 100%; min-width: 0; }
-  .admin-page .data-table { width: max(100%, 46rem); min-width: max(100%, 46rem); font-size: .76rem; }
+  .admin-page .data-table { width: max(100%, 46rem); min-width: max(100%, 46rem); table-layout: fixed; font-size: .76rem; }
   .admin-page .data-table th, .admin-page .data-table td { padding: .58rem .65rem; }
   .admin-page .admin-pagination { justify-content: space-between; }
   .admin-page .admin-pagination > span { order: -1; flex-basis: 100%; text-align: center; }
