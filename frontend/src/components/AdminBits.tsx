@@ -68,14 +68,17 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 /** Table with a horizontal scroll container (wide data never breaks the page on phones). */
 export function DataTable({ head, children, caption }: { head: string[]; children: ReactNode; caption: string }) {
   return (
-    <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bridge" tabIndex={0} role="region" aria-label={`${caption} table, scrollable`}>
-      <table className="data-table admin-data-table w-full min-w-0 text-left text-sm">
-        <caption className="sr-only">{caption}</caption>
-        <thead className="sticky top-0 border-b border-line dark:border-slate-800 bg-paper dark:bg-slate-800/90 text-xs uppercase tracking-wide text-ink-soft dark:text-slate-400">
-          <tr>{head.map((h) => <th key={h} scope="col" className="px-4 py-2.5 font-semibold">{h}</th>)}</tr>
-        </thead>
-        <tbody className="divide-y divide-line dark:divide-slate-800">{children}</tbody>
-      </table>
+    <div className="admin-table-scroll-wrap">
+      <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-line dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bridge" tabIndex={0} role="region" aria-label={`${caption} table, scrollable`}>
+        <table className="data-table admin-data-table w-full min-w-0 text-left text-sm">
+          <caption className="sr-only">{caption}</caption>
+          <thead className="sticky top-0 border-b border-line dark:border-slate-800 bg-paper dark:bg-slate-800/90 text-xs uppercase tracking-wide text-ink-soft dark:text-slate-400">
+            <tr>{head.map((h) => <th key={h} scope="col" className="px-4 py-2.5 font-semibold">{h}</th>)}</tr>
+          </thead>
+          <tbody className="divide-y divide-line dark:divide-slate-800">{children}</tbody>
+        </table>
+      </div>
+      <p className="admin-table-scroll-hint" aria-hidden="true">Swipe horizontally to see all columns <span>→</span></p>
     </div>
   );
 }
