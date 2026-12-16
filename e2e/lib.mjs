@@ -1,8 +1,10 @@
-import chromium from "@sparticuz/chromium"; import puppeteer from "puppeteer-core";
+import { chromium } from "@playwright/test"; import puppeteer from "puppeteer-core";
 export const BASE="http://127.0.0.1:5173", API="http://127.0.0.1:5000/api", PW="Demo@123";
 export const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 export async function launch(viewport={width:1280,height:900}){
-  const browser=await puppeteer.launch({args:[...chromium.args,"--no-sandbox"],executablePath:await chromium.executablePath(),headless:"shell",defaultViewport:viewport});
+  // Use the Windows browser installed by this project's Playwright version.
+  // @sparticuz/chromium packages a Linux binary and cannot launch on Windows.
+  const browser=await puppeteer.launch({executablePath:chromium.executablePath(),headless:true,defaultViewport:viewport,args:process.platform==="linux"?["--no-sandbox"]:[]});
   const p=await browser.newPage(); await p.setRequestInterception(true);
   p.on("request",r=>{ const u=r.url(); if(u.startsWith("http")&&!/127\.0\.0\.1|localhost/.test(u)) r.abort(); else r.continue(); }); // sandbox has no internet: skip web fonts
   const issues=[]; let step=""; const setStep=s=>{step=s};
