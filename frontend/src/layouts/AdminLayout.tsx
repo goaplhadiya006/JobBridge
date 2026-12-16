@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -40,15 +40,36 @@ export default function AdminLayout() {
   const [quickFindMessage, setQuickFindMessage] = useState("");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
   const overview = useResource(overviewRequest, []);
   const currentPage = nav.find((item) => pathname === item.to || pathname.startsWith(`${item.to}/`))?.label ?? "Admin";
 
   useEffect(() => { setMobileOpen(false); }, [pathname]);
   useEffect(() => {
     if (!mobileOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileOpen(false); };
+    const previousOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    const focusable = () => [...(sidebarRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? [])]
+      .filter((element) => element.getClientRects().length > 0);
+    focusable()[0]?.focus();
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) return;
+      if (event.shiftKey && document.activeElement === items[0]) { event.preventDefault(); items[items.length - 1].focus(); }
+      else if (!event.shiftKey && document.activeElement === items[items.length - 1]) { event.preventDefault(); items[0].focus(); }
+    };
     window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    return () => {
+      window.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
+      mobileToggleRef.current?.focus();
+    };
   }, [mobileOpen]);
 
   function goToAdminPage(event: FormEvent<HTMLFormElement>) {
@@ -65,7 +86,7 @@ export default function AdminLayout() {
       <a href="#admin-main" className="sr-only z-50 rounded-md bg-white p-3 text-bridge focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to admin content</a>
       <header className="admin-topbar" aria-label="Admin workspace header">
         <div className="admin-topbar__brand">
-          <button className="admin-icon-button admin-mobile-toggle" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="admin-sidebar" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <Menu />}</button>
+          <button ref={mobileToggleRef} className="admin-icon-button admin-mobile-toggle" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="admin-sidebar" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <Menu />}</button>
           <Link to="/admin/dashboard" className="admin-brand"><LogoMark className="h-8 w-8" /><span>Job<span>Bridge</span></span><b>ADMIN</b></Link>
         </div>
         <div className="admin-topbar__context"><span>Workspace</span><i>/</i><strong>{currentPage}</strong></div>
@@ -87,7 +108,7 @@ export default function AdminLayout() {
       </header>
       <div className="admin-body">
         {mobileOpen && <button className="admin-sidebar-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
-        <aside id="admin-sidebar" className={`admin-sidebar${mobileOpen ? " admin-sidebar--open" : ""}`} aria-label="Admin navigation">
+        <aside ref={sidebarRef} id="admin-sidebar" className={`admin-sidebar${mobileOpen ? " admin-sidebar--open" : ""}`} aria-label="Admin navigation">
           <button className="admin-collapse-button" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}><ChevronLeft aria-hidden="true" /></button>
           <nav aria-label="Admin sections">
             {groups.map((group) => <div className="admin-nav-group" key={group.label}>
