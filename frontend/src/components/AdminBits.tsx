@@ -77,7 +77,10 @@ export function DataTable({ head, children, caption }: { head: string[]; childre
     "activity log": [19, 20, 16, 45],
     "top recommended jobs": [52, 18, 30],
   };
-  const widths = columnWidths[caption.toLowerCase()];
+  const configuredWidths = columnWidths[caption.toLowerCase()];
+  const widths = configuredWidths?.length === head.length && configuredWidths.reduce((sum, width) => sum + width, 0) === 100
+    ? configuredWidths
+    : undefined;
   const defaultWidth = 100 / head.length;
 
   return (
@@ -88,8 +91,8 @@ export function DataTable({ head, children, caption }: { head: string[]; childre
           <colgroup>
             {head.map((_, index) => <col key={index} style={{ width: `${widths?.[index] ?? defaultWidth}%` }} />)}
           </colgroup>
-          <thead className="sticky top-0 border-b border-line dark:border-slate-800 bg-paper dark:bg-slate-800/90 text-xs uppercase tracking-wide text-ink-soft dark:text-slate-400">
-            <tr>{head.map((h) => <th key={h} scope="col" className="px-4 py-2.5 font-semibold">{h}</th>)}</tr>
+          <thead className="border-b border-line dark:border-slate-800 bg-paper dark:bg-slate-800/90 text-xs uppercase tracking-wide text-ink-soft dark:text-slate-400">
+            <tr>{head.map((h) => <th key={h} scope="col" className={`px-4 py-2.5 font-semibold${h.toLowerCase() === "actions" ? " text-right" : ""}`}>{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-line dark:divide-slate-800">{children}</tbody>
         </table>

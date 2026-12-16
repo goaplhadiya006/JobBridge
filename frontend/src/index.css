@@ -3214,7 +3214,7 @@ html body :is(p,li,dd,dt,label,th,td) { overflow-wrap: anywhere; }
   font-size: .79rem;
 }
 .admin-page .data-table th { padding: .82rem 1rem; border-bottom: 1px solid var(--admin-line); background: #f5f8f9; color: #687b87; font-size: .65rem; font-weight: 800; letter-spacing: .075em; white-space: nowrap; }
-.admin-page .data-table td { padding: .82rem 1rem; border-bottom: 1px solid #edf2f3; color: #354a55; line-height: 1.45; vertical-align: middle; }
+.admin-page .data-table td { padding: .82rem 1rem; border-bottom: 1px solid #edf2f3; color: #354a55; line-height: 1.45; vertical-align: middle; white-space: normal; overflow-wrap: anywhere; }
 .admin-page .data-table tbody tr:last-child td { border-bottom: 0; }
 .admin-page .data-table tbody tr:hover { background: #f7fbfb; }
 .admin-page .data-table td:last-child > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
