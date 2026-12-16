@@ -56,7 +56,6 @@ export default function Home() {
     <div className="home-page mx-auto max-w-6xl px-4 pb-16">
       <section className="home-hero">
         <div className="home-hero__content">
-          <p className="home-hero__eyebrow"><Sparkles size={15} aria-hidden /> A clearer way to find your next role</p>
           <h1>Find work that moves <span>you forward.</span></h1>
           <p className="home-hero__description">Explore real openings, understand how your skills match, and plan your next career step with JobBridge.</p>
           <form onSubmit={onSubmit} role="search" className="home-search">
